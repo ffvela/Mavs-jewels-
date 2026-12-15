@@ -46,7 +46,8 @@ Mercado Pago no puede enviar notificaciones (webhook) a `localhost`: el pago com
 | Pago con Mercado Pago (preferencia, webhook con firma, pago tardío y reembolso) | Hecho; falta probarlo con credenciales de prueba |
 | Liberación de reservas y respaldo diario (cron) | Hecho |
 | Panel: ingreso, productos (con fotos) y pedidos | Hecho |
-| Panel: edición de contenidos (punto de venta, textos, testimonios) | Pendiente; hoy se editan en la base de datos |
+| Panel: edición de puntos de venta y testimonios | Hecho |
+| Panel: edición de textos generales (portada, Nosotros) | Pendiente; hoy están escritos en las vistas |
 | Pruebas con base de datos y pago real | Pendiente (semana 4) |
 
 ## Flujo de trabajo

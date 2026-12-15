@@ -15,6 +15,7 @@
     <nav class="panel-nav" aria-label="Secciones del panel">
       <a href="<?= url('admin/productos') ?>"<?= $seccion === 'productos' ? ' aria-current="page"' : '' ?>>Productos</a>
       <a href="<?= url('admin/pedidos') ?>"<?= $seccion === 'pedidos' ? ' aria-current="page"' : '' ?>>Pedidos</a>
+      <a href="<?= url('admin/contenidos') ?>"<?= $seccion === 'contenidos' ? ' aria-current="page"' : '' ?>>Contenidos</a>
     </nav>
     <div class="panel-sesion">
       <a href="<?= url() ?>" target="_blank">Ver sitio</a>

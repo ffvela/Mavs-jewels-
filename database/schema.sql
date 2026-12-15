@@ -136,6 +136,7 @@ CREATE TABLE testimonio (
   nombre_mostrado      VARCHAR(80),
   tipo_identificacion  ENUM('nombre','iniciales','anonimo') NOT NULL DEFAULT 'anonimo',
   texto                TEXT NOT NULL,
+  video                VARCHAR(120) NULL,                  -- archivo dentro de public/video, por ejemplo Testimonio1.mp4
   visible              TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -127,28 +127,24 @@
     </section>
 
     <!-- Testimonios -->
+    <?php if ($testimonios): ?>
     <section class="banda banda-noche" id="testimonios">
       <div class="contenedor">
         <h2 class="titulo-grilla">Historias de <em>clientas</em></h2>
         <div class="testimonios">
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio1-poster.webp"><source src="/video/Testimonio1.mp4" type="/video/mp4"></video>
-            <blockquote>“Excelente atención y productos de gran calidad.”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio2-poster.webp"><source src="/video/Testimonio2.mp4" type="/video/mp4"></video>
-            <blockquote>“Estoy feliz con mis aritos.”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio3-poster.webp"><source src="/video/Testimonio3.mp4" type="/video/mp4"></video>
-            <blockquote>“¡Me encanta!”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
+          <?php foreach ($testimonios as $t): ?>
+            <figure class="testimonio" style="margin:0">
+              <?php if ($t['video']): $base = pathinfo($t['video'], PATHINFO_FILENAME); $poster = is_file(__DIR__ . '/../../public/img/' . $base . '-poster.webp') ? '/img/' . $base . '-poster.webp' : null; ?>
+                <video controls preload="none"<?= $poster ? ' poster="' . e($poster) . '"' : '' ?>><source src="/video/<?= e(rawurlencode($t['video'])) ?>" type="video/mp4"></video>
+              <?php endif; ?>
+              <blockquote>“<?= e($t['texto']) ?>”</blockquote>
+              <figcaption class="quien"><?= e(Contenido::firmaTestimonio($t)) ?></figcaption>
+            </figure>
+          <?php endforeach; ?>
         </div>
       </div>
     </section>
+    <?php endif; ?>
 
     <!-- Llamado final -->
     <section class="banda banda-rosa">
