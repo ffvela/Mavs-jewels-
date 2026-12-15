@@ -26,6 +26,12 @@ final class CheckoutController
             $this->formulario($errores, $d);       // conserva lo ingresado
             return;
         }
+        // Un nuevo intento de pago reemplaza al anterior de la misma persona: libera sus piezas
+        // antes de revisar la disponibilidad, porque esas piezas están reservadas a su nombre
+        if (!empty($_SESSION['ultimo_pedido'])) {
+            $anterior = Pedido::buscarPorCodigo((string)$_SESSION['ultimo_pedido']);
+            if ($anterior && $anterior['estado'] === 'pendiente') Pedido::expirar((int)$anterior['id_pedido']);
+        }
         $items = Producto::paraCarrito($_SESSION['carrito'] ?? []);
         if (!$items || count($items) !== count($_SESSION['carrito'] ?? [])) {
             aviso('Alguna pieza de tu carrito ya no está disponible. Revisa tu carrito.', 'error');
@@ -34,11 +40,6 @@ final class CheckoutController
         if (count($items) > Pedido::MAX_PIEZAS_POR_PEDIDO) {
             aviso('Puedes comprar hasta ' . Pedido::MAX_PIEZAS_POR_PEDIDO . ' piezas por pedido. Para más, escríbenos por WhatsApp.', 'error');
             redirigir('carrito');
-        }
-        // Un nuevo intento de pago reemplaza al anterior de la misma persona: libera sus piezas
-        if (!empty($_SESSION['ultimo_pedido'])) {
-            $anterior = Pedido::buscarPorCodigo((string)$_SESSION['ultimo_pedido']);
-            if ($anterior && $anterior['estado'] === 'pendiente') Pedido::expirar((int)$anterior['id_pedido']);
         }
         $d['ip_hash'] = ip_cliente();
         if (Pedido::pendientesPorIp($d['ip_hash']) >= Pedido::MAX_PENDIENTES_POR_IP
