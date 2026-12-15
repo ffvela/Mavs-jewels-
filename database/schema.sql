@@ -49,7 +49,8 @@ CREATE TABLE imagen_producto (
 CREATE TABLE piedra (
   id_piedra    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre       VARCHAR(60) NOT NULL UNIQUE,
-  significado  TEXT
+  significado  TEXT,
+  foto         VARCHAR(200) NULL                         -- foto subida desde el panel; si no hay, se usa img/piedras/<nombre>.webp
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE producto_piedra (
@@ -165,6 +166,18 @@ CREATE TABLE clic_whatsapp (
   pagina   VARCHAR(120) NOT NULL,
   fecha    DATETIME NOT NULL,
   INDEX idx_clic_fecha (fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ejemplos de encargos que la propietaria publica desde el panel (página Personalizadas)
+CREATE TABLE caso_encargo (
+  id_caso   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  titulo    VARCHAR(80)  NOT NULL,                       -- por ejemplo: Pulsera de amatista
+  para      VARCHAR(60)  NULL,                           -- frase corta: Para protección
+  texto     VARCHAR(400) NOT NULL,                       -- la historia del encargo
+  detalles  VARCHAR(120) NULL,                           -- etiquetas separadas por coma: Plata 950, 7 piedras
+  foto      VARCHAR(200) NOT NULL,                       -- ruta dentro de public/, por ejemplo uploads/encargos/3-ab12cd34.webp
+  visible   TINYINT(1)   NOT NULL DEFAULT 1,
+  creado_en DATETIME     NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

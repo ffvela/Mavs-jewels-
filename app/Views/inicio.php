@@ -134,8 +134,10 @@
         <div class="testimonios">
           <?php foreach ($testimonios as $t): ?>
             <figure class="testimonio" style="margin:0">
-              <?php if ($t['video']): $base = pathinfo($t['video'], PATHINFO_FILENAME); $poster = is_file(__DIR__ . '/../../public/img/' . $base . '-poster.webp') ? '/img/' . $base . '-poster.webp' : null; ?>
-                <video controls preload="none"<?= $poster ? ' poster="' . e($poster) . '"' : '' ?>><source src="/video/<?= e(rawurlencode($t['video'])) ?>" type="video/mp4"></video>
+              <?php /* Se muestra la foto del video (Testimonio1-poster.webp) en lugar del video */
+                $foto = $t['video'] ? 'img/' . pathinfo($t['video'], PATHINFO_FILENAME) . '-poster.webp' : null;
+                if ($foto && is_file(__DIR__ . '/../../public/' . $foto)): ?>
+                <img class="foto-testimonio" src="/<?= e($foto) ?>" alt="" loading="lazy" width="360" height="640">
               <?php endif; ?>
               <blockquote>“<?= e($t['texto']) ?>”</blockquote>
               <figcaption class="quien"><?= e(Contenido::firmaTestimonio($t)) ?></figcaption>

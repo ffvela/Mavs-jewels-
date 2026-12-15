@@ -1,5 +1,5 @@
 <?php
-$actual = array_values(array_filter($tecnicas, fn($t) => $t['slug'] === $filtros['tecnica']))[0];
+$actual = array_values(array_filter($tecnicas, fn($t) => $t['slug'] === $filtros['tecnica']))[0] ?? ['nombre' => 'Todas las piezas'];
 $enlace = fn(array $cambios) => url('catalogo') . '?' . http_build_query(array_filter(array_merge($filtros, $cambios)));
 ?>
 <section class="hero-full medio">
@@ -13,6 +13,7 @@ $enlace = fn(array $cambios) => url('catalogo') . '?' . http_build_query(array_f
 
 <div class="subbarra"><div class="contenedor">
   <div class="lista-tec" role="group" aria-label="Técnica">
+    <a class="opcion-tec" href="<?= $enlace(['tecnica' => '', 'tipo' => 0]) ?>" aria-pressed="<?= $filtros['tecnica'] === '' ? 'true' : 'false' ?>">Todo</a>
     <?php foreach ($tecnicas as $t): ?>
       <a class="opcion-tec" href="<?= $enlace(['tecnica' => $t['slug'], 'tipo' => 0]) ?>" aria-pressed="<?= $t['slug'] === $filtros['tecnica'] ? 'true' : 'false' ?>"><?= e($t['nombre']) ?></a>
     <?php endforeach; ?>
@@ -39,7 +40,7 @@ $enlace = fn(array $cambios) => url('catalogo') . '?' . http_build_query(array_f
       <?php endforeach; ?>
     </div></div>
     <div class="grilla-productos">
-      <?php foreach ($productos as $p) { $p['tecnica_nombre'] = $actual['nombre']; require __DIR__ . '/parciales/tarjeta.php'; } ?>
+      <?php foreach ($productos as $p) { require __DIR__ . '/parciales/tarjeta.php'; } ?>
       <?php if (!$productos): ?>
         <div class="vacio">No hay piezas con esos filtros. Prueba con otro tipo o precio, o <a href="<?= url('personalizadas') ?>">pide una pieza personalizada</a>.</div>
       <?php endif; ?>

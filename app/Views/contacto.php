@@ -57,7 +57,8 @@
           <h3>Privacidad de tus datos</h3>
           <p>Usamos tu nombre, RUT, correo, teléfono y dirección solo para preparar, despachar y emitir la boleta de tu compra. Al comprar aceptas esta política y queda registrado tu consentimiento. Puedes pedir acceso, corrección o eliminación de tus datos escribiendo a <a href="mailto:mavenegas.s.mv@gmail.com">mavenegas.s.mv@gmail.com</a> (Ley 19.628, modificada por la Ley 21.719).</p>
         </div>
-        <p class="nota-admin" style="margin-top:30px">Las piezas personalizadas se cotizan por WhatsApp y se confirman con un anticipo del 40% del valor.</p>
+        <p class="nota-admin" style="margin-top:30px">Vendedora: María Angélica Venegas · RUT [por completar] · mavenegas.s.mv@gmail.com · Santiago, Región Metropolitana.</p>
+        <p class="nota-admin">Las piezas personalizadas se cotizan por WhatsApp y se confirman con un anticipo del 40% del valor.</p>
       </div>
     </section>
   
