@@ -3,6 +3,7 @@ FROM php:8.2-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libjpeg-dev libpng-dev libwebp-dev libzip-dev unzip git \
+        mariadb-client \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install pdo_mysql gd \
     && a2enmod rewrite \
