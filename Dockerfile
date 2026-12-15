@@ -9,6 +9,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
+# La base de datos local de Docker no usa SSL; el cliente de MariaDB lo exige por defecto (solo entorno local)
+RUN printf '[client]\nskip-ssl\n' > /etc/mysql/conf.d/sin-ssl-local.cnf
+
 # La raíz pública del sitio es public/ (el resto del código no queda expuesto)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
