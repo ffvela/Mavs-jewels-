@@ -130,3 +130,9 @@ details.form-reembolso form { display: grid; gap: 8px; margin-top: 10px; }
   .fila-contenido .acc { grid-column: 1 / -1; justify-content: flex-start; }
   .fila-contenido.con-foto { grid-template-columns: auto 1fr auto; }
 }
+
+/* Uso en celular: área de toque de 44 px en "Ver sitio" y "Cerrar sesión", y el detalle del pedido no queda bajo la barra fija */
+.panel-sesion { align-items: center; }
+.panel-sesion a, .panel-sesion .enlace-boton { display: inline-flex; align-items: center; min-height: 44px; }
+.detalle-pedido { scroll-margin-top: 100vh; }                                   /* en computador el detalle ya está a la vista: no mover la página */
+@media (max-width: 900px) { .detalle-pedido { scroll-margin-top: 150px; } }       /* en celular salta al detalle, bajo la barra fija */
