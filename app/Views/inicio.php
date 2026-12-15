@@ -87,11 +87,11 @@
           <p>Las piedras con que más trabajo y lo que aportan a tu vida.</p>
         </div>
         <div class="piedras-lista">
-          <div class="piedra"><span class="gema amatista"></span><h3>Amatista</h3><span class="intencion">Calma</span><p>Entrega paz y calma, y aleja el estrés. Favorece el equilibrio.</p></div>
-          <div class="piedra"><span class="gema lapis"></span><h3>Lapislázuli</h3><span class="intencion">Sabiduría</span><p>Estimula la sabiduría, la comunicación y la conexión espiritual.</p></div>
-          <div class="piedra"><span class="gema ojo-tigre"></span><h3>Ojo de tigre</h3><span class="intencion">Protección</span><p>Brinda protección, fortalece la voluntad y atrae estabilidad.</p></div>
-          <div class="piedra"><span class="gema cuarzo"></span><h3>Cuarzo rosa</h3><span class="intencion">Amor propio</span><p>Aporta amor propio, ternura y armonía. Mejora las relaciones.</p></div>
-          <div class="piedra"><span class="gema obsidiana"></span><h3>Obsidiana</h3><span class="intencion">Limpieza</span><p>Limpia energías, te protege y ayuda a soltar lo negativo.</p></div>
+          <div class="piedra"><?= gema('Amatista', 'cuadro') ?><h3>Amatista</h3><span class="intencion">Calma</span><p>Entrega paz y calma, y aleja el estrés. Favorece el equilibrio.</p></div>
+          <div class="piedra"><?= gema('Lapislázuli', 'cuadro') ?><h3>Lapislázuli</h3><span class="intencion">Sabiduría</span><p>Estimula la sabiduría, la comunicación y la conexión espiritual.</p></div>
+          <div class="piedra"><?= gema('Ojo de tigre', 'cuadro') ?><h3>Ojo de tigre</h3><span class="intencion">Protección</span><p>Brinda protección, fortalece la voluntad y atrae estabilidad.</p></div>
+          <div class="piedra"><?= gema('Cuarzo rosa', 'cuadro') ?><h3>Cuarzo rosa</h3><span class="intencion">Amor propio</span><p>Aporta amor propio, ternura y armonía. Mejora las relaciones.</p></div>
+          <div class="piedra"><?= gema('Obsidiana', 'cuadro') ?><h3>Obsidiana</h3><span class="intencion">Limpieza</span><p>Limpia energías, te protege y ayuda a soltar lo negativo.</p></div>
         </div>
         <div class="acciones" style="margin-top:40px"><a class="btn btn-noche" href="/piedras">Ver todas las piedras</a></div>
       </div>
