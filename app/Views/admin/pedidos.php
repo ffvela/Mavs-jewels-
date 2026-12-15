@@ -10,14 +10,14 @@ $nombres = ['pendiente' => 'Pendiente de pago', 'pagado' => 'Pagado', 'rechazado
 <div class="pedidos-grid">
   <ul class="lista-panel lista-pedidos">
     <?php foreach ($pedidos as $pd): ?>
-      <li><a class="fila-pedido" href="<?= url('admin/pedidos') ?>?<?= http_build_query(['estado' => $estado, 'id' => $pd['id_pedido']]) ?>"<?= $detalle && (int)$detalle['id_pedido'] === (int)$pd['id_pedido'] ? ' aria-current="true"' : '' ?>>
+      <li><a class="fila-pedido" href="<?= url('admin/pedidos') ?>?<?= http_build_query(['estado' => $estado, 'id' => $pd['id_pedido']]) ?>#detalle"<?= $detalle && (int)$detalle['id_pedido'] === (int)$pd['id_pedido'] ? ' aria-current="true"' : '' ?>>
         <span class="codigo"><?= e($pd['codigo']) ?></span><strong><?= e($pd['nombre_cliente']) ?></strong><span class="sub"><?= date('d-m-Y H:i', strtotime($pd['fecha_creacion'])) ?></span>
         <span class="estado e-<?= e($pd['estado']) ?>"><?= $nombres[$pd['estado']] ?></span><span class="precio"><?= precio($pd['total']) ?></span></a></li>
     <?php endforeach; ?>
     <?php if (!$pedidos): ?><li class="vacio">No hay pedidos en este estado.</li><?php endif; ?>
   </ul>
   <?php if ($detalle): ?>
-    <article class="detalle-pedido tarjeta">
+    <article class="detalle-pedido tarjeta" id="detalle">
       <span class="codigo"><?= e($detalle['codigo']) ?></span><h2><?= e($detalle['nombre_cliente']) ?></h2>
       <span class="estado e-<?= e($detalle['estado']) ?>"><?= $nombres[$detalle['estado']] ?></span>
       <dl>
