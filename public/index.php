@@ -27,6 +27,13 @@ $rutas = [
     'admin/pedidos'      => [AdminPedidoController::class,   'index'],
     'admin/pedidos/estado'    => [AdminPedidoController::class,   'cambiarEstado'],
     'admin/pedidos/reembolso' => [AdminPedidoController::class,   'reembolso'],
+    'admin/contenidos'                   => [AdminContenidoController::class, 'index'],
+    'admin/contenidos/punto'             => [AdminContenidoController::class, 'editarPunto'],
+    'admin/contenidos/punto/guardar'     => [AdminContenidoController::class, 'guardarPunto'],
+    'admin/contenidos/punto/borrar'      => [AdminContenidoController::class, 'borrarPunto'],
+    'admin/contenidos/testimonio'        => [AdminContenidoController::class, 'editarTestimonio'],
+    'admin/contenidos/testimonio/guardar' => [AdminContenidoController::class, 'guardarTestimonio'],
+    'admin/contenidos/testimonio/borrar' => [AdminContenidoController::class, 'borrarTestimonio'],
 ];
 
 if (!isset($rutas[$ruta])) {

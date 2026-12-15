@@ -160,7 +160,7 @@ INSERT INTO punto_venta (lugar, direccion, fecha_inicio, fecha_fin, horario, vis
   ('Estación Baquedano', 'Metro de Santiago, Líneas 1 y 5', CURDATE(), CURDATE() + INTERVAL 6 DAY, 'Lunes a viernes', 1),
   ('Estación Quinta Normal', 'Metro de Santiago, Línea 5', CURDATE() + INTERVAL 7 DAY, CURDATE() + INTERVAL 13 DAY, 'Lunes a viernes', 1);
 
-INSERT INTO testimonio (nombre_mostrado, tipo_identificacion, texto, visible) VALUES
-  ('Clienta de Mavs Jewelry', 'anonimo', 'Excelente atención y productos de gran calidad.', 1),
-  ('Clienta de Mavs Jewelry', 'anonimo', 'Estoy feliz con mis aritos.', 1),
-  ('Clienta de Mavs Jewelry', 'anonimo', '¡Me encanta!', 1);
+INSERT INTO testimonio (nombre_mostrado, tipo_identificacion, texto, video, visible) VALUES
+  ('Clienta de Mavs Jewelry', 'anonimo', 'Excelente atención y productos de gran calidad.', 'Testimonio1.mp4', 1),
+  ('Clienta de Mavs Jewelry', 'anonimo', 'Estoy feliz con mis aritos.', 'Testimonio2.mp4', 1),
+  ('Clienta de Mavs Jewelry', 'anonimo', '¡Me encanta!', 'Testimonio3.mp4', 1);
