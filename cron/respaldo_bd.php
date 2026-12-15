@@ -12,7 +12,7 @@ Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 date_default_timezone_set('America/Santiago');
 
 const CONSERVAR = 7;
-$carpeta = $_ENV['RESPALDO_DIR'] ?? dirname(__DIR__) . '/respaldos';
+$carpeta = ($_ENV['RESPALDO_DIR'] ?? '') ?: dirname(__DIR__) . '/respaldos';   // vacío en el .env = carpeta por defecto
 if (!is_dir($carpeta) && !mkdir($carpeta, 0700, true)) exit("No se pudo crear la carpeta de respaldos.\n");
 
 // La contraseña va en un archivo temporal de opciones para que no aparezca en la lista de procesos
