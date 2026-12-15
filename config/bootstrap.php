@@ -3,6 +3,20 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 
+// Fuera del entorno local los errores se guardan en el log y nunca se muestran: revelarían rutas y consultas SQL
+$enLocal = ($_ENV['APP_ENV'] ?? 'production') === 'local';
+error_reporting(E_ALL);
+ini_set('display_errors', $enLocal ? '1' : '0');
+ini_set('log_errors', '1');
+if (!$enLocal) {
+    set_exception_handler(function (Throwable $e): void {
+        error_log((string)$e);
+        if (!headers_sent()) http_response_code(500);
+        echo 'Ocurrió un error. Intenta de nuevo en unos minutos.';
+    });
+}
+header_remove('X-Powered-By');   // no anunciar la versión de PHP
+
 date_default_timezone_set('America/Santiago');
 
 session_set_cookie_params([
@@ -84,6 +98,11 @@ function gema(string $nombre, string $clase = ''): string {
         ? "linear-gradient(115deg,{$c[1]} 0%,{$c[0]} 28%,{$c[1]} 46%,{$c[0]} 62%,{$c[1]} 88%)"
         : "radial-gradient(circle at 32% 28%,#fff 0%,{$c[0]} 22%,{$c[1]} 100%)";
     return '<span class="gema-css ' . e($clase) . '" style="background:' . $fondo . '" aria-hidden="true"></span>';
+}
+
+/** Huella SHA-256 de la IP de quien visita: sirve para poner límites sin guardar la IP misma. */
+function ip_cliente(): string {
+    return hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''));
 }
 
 /** Enlace a WhatsApp que pasa por /whatsapp para contar el clic (RF-25). */
