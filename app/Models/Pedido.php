@@ -169,18 +169,22 @@ final class Pedido
         }
     }
 
-    /** Pago aprobado que llegó tarde y cuya pieza ya se vendió: se reembolsa (CU-05, flujo 5c). */
-    public static function marcarReembolsado(int $idPedido, string $idTransaccion): void {
+    /**
+     * Pago aprobado que llegó tarde (reserva vencida o pedido rechazado antes) y cuya pieza ya se vendió:
+     * se reembolsa (CU-05, flujo 5c). $desde es el estado en que estaba el pedido: 'expirado' o 'rechazado'.
+     */
+    public static function marcarReembolsado(int $idPedido, string $idTransaccion,
+                                             string $desde = 'expirado'): void {
         $db = Database::conexion();
         $db->beginTransaction();
         try {
-            $db->prepare("UPDATE pedido SET estado = 'reembolsado' WHERE id_pedido = ? AND estado = 'expirado'")
-               ->execute([$idPedido]);
+            $db->prepare("UPDATE pedido SET estado = 'reembolsado' WHERE id_pedido = ? AND estado = ?")
+               ->execute([$idPedido, $desde]);
             $db->prepare("INSERT INTO pago (id_pedido, id_transaccion_mp, estado, monto, fecha)
                           SELECT id_pedido, ?, 'refunded', total, NOW() FROM pedido WHERE id_pedido = ?")
                ->execute([$idTransaccion, $idPedido]);
             $db->prepare("INSERT INTO historial_estado (id_pedido, estado_anterior, estado_nuevo, fecha)
-                          VALUES (?, 'expirado', 'reembolsado', NOW())")->execute([$idPedido]);
+                          VALUES (?, ?, 'reembolsado', NOW())")->execute([$idPedido, $desde]);
             $db->commit();
         } catch (Throwable $e) {
             $db->rollBack();

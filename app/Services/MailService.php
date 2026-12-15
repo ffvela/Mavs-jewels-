@@ -20,7 +20,7 @@ final class MailService
     }
 
     public function avisarReembolso(array $pedido): void {
-        $texto = "El pago del pedido {$pedido['codigo']} llegó después de que venciera la reserva y la pieza ya se había vendido. " .
+        $texto = "El pago del pedido {$pedido['codigo']} llegó cuando la pieza ya se había vendido." .
                  "Solicitamos la devolución completa del pago en Mercado Pago.";
         $this->enviar($pedido['correo'], 'Devolución de tu pago ' . $pedido['codigo'],
             "Hola {$pedido['nombre_cliente']}, lo sentimos mucho. " . $texto .
