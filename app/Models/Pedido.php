@@ -6,7 +6,7 @@ final class Pedido
     public const ESTADOS = ['pendiente', 'pagado', 'rechazado', 'expirado', 'en_preparacion', 'enviado', 'reembolsado'];
     public const MINUTOS_RESERVA = 15;
     // Límites para que nadie pueda dejar el catálogo reservado sin pagar
-    public const MAX_PIEZAS_POR_PEDIDO = 5;     // compras más grandes se coordinan por WhatsApp
+    public const MAX_PIEZAS_POR_PEDIDO = 20;    // compras más grandes se coordinan por WhatsApp
     public const MAX_PENDIENTES_POR_IP = 2;     // pedidos esperando pago al mismo tiempo desde una misma IP
     public const MAX_PEDIDOS_POR_HORA_IP = 6;   // intentos de compra por hora desde una misma IP
 
