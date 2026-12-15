@@ -8,6 +8,10 @@ node_modules/
 # Fotos subidas desde el panel
 public/uploads/productos/*
 !public/uploads/productos/.gitkeep
+public/uploads/encargos/*
+!public/uploads/encargos/.gitkeep
+public/uploads/piedras/*
+!public/uploads/piedras/.gitkeep
 
 # Sistema operativo y editores
 .DS_Store

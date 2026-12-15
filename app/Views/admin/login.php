@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingresar al panel · Mavs Jewelry</title>
   <meta name="robots" content="noindex">
-  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/mavs.css">
   <link rel="stylesheet" href="/css/panel.css">
 </head>

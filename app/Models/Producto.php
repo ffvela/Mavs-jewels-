@@ -6,15 +6,16 @@ final class Producto
     public const ESTADOS = ['borrador', 'publicado', 'oculto', 'reservado', 'vendido'];
 
     public static function listar(array $f): array {
-        $sql = "SELECT p.id_producto, p.codigo, p.nombre, p.precio,
+        $sql = "SELECT p.id_producto, p.codigo, p.nombre, p.precio, t.nombre AS tecnica_nombre,
                        (SELECT ruta FROM imagen_producto i
                          WHERE i.id_producto = p.id_producto
                          ORDER BY i.orden LIMIT 1) AS foto
                   FROM producto p
                   JOIN tecnica t ON t.id_tecnica = p.id_tecnica
-                 WHERE p.estado = 'publicado' AND p.stock > 0
-                   AND t.slug = :tecnica";
-        $params = [':tecnica' => $f['tecnica']];
+                 WHERE p.estado = 'publicado' AND p.stock > 0";
+        $params = [];
+
+        if (!empty($f['tecnica']))    { $sql .= " AND t.slug = :tecnica";       $params[':tecnica'] = $f['tecnica']; }
 
         if (!empty($f['tipo']))       { $sql .= " AND p.id_tipo = :tipo";       $params[':tipo'] = (int)$f['tipo']; }
         if (!empty($f['precio_max'])) { $sql .= " AND p.precio <= :pmax";       $params[':pmax'] = (int)$f['precio_max']; }

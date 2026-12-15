@@ -2,7 +2,7 @@
 -- PRECIOS DE EJEMPLO: reemplazar por los que entregue la clienta. Las fotos están en public/img.
 SET NAMES utf8mb4;
 
-INSERT INTO tecnica (id_tecnica, nombre, slug) VALUES (1, 'Plata con piedras', 'plata'), (2, 'Miyuki y alambrismo', 'miyuki');
+INSERT INTO tecnica (id_tecnica, nombre, slug) VALUES (1, 'Plata con piedras', 'plata'), (2, 'Miyuki', 'miyuki'), (3, 'Alambrismo', 'alambrismo');
 INSERT INTO tipo_pieza (id_tipo, nombre, slug) VALUES (1, 'Aros', 'aros'), (2, 'Collares', 'collares'), (3, 'Pulseras', 'pulseras'), (4, 'Dijes', 'dijes'), (5, 'Anillos', 'anillos');
 
 INSERT INTO piedra (id_piedra, nombre, significado) VALUES
@@ -33,7 +33,7 @@ INSERT INTO producto (id_producto, codigo, nombre, descripcion, materiales, prec
   (4, 'PL-ARO-0004', 'Aros largos con corazón de piedra', 'Cadena de cuentas de piedra que termina en un pequeño corazón tallado.', 'Plata 950', 15000, 1, 1, 'publicado', NOW() - INTERVAL 4 HOUR, NOW(), 1, 1),
   (5, 'PL-COL-0005', 'Collar ojo de tigre', 'Cuentas rectangulares de ojo de tigre con su brillo dorado tornasol.', 'Plata 950', 22000, 1, 1, 'publicado', NOW() - INTERVAL 5 HOUR, NOW(), 1, 2),
   (6, 'PL-PUL-0006', 'Pulsera de amatista', 'Óvalos de amatista facetada intercalados con pequeñas piedras rojizas.', 'Plata 950', 19000, 0, 1, 'vendido', NOW() - INTERVAL 6 HOUR, NOW(), 1, 3),
-  (7, 'MA-ARO-0007', 'Aros luna de alambre dorado', 'Medias lunas tejidas en alambre con cristales color miel engastados a mano.', 'Alambre dorado, cristales', 17000, 1, 1, 'publicado', NOW() - INTERVAL 7 HOUR, NOW(), 2, 1),
+  (7, 'MA-ARO-0007', 'Aros luna de alambre dorado', 'Medias lunas tejidas en alambre con cristales color miel engastados a mano.', 'Alambre dorado, cristales', 17000, 1, 1, 'publicado', NOW() - INTERVAL 7 HOUR, NOW(), 3, 1),
   (8, 'MA-ARO-0008', 'Aros herradura azul noche', 'Herraduras de mostacilla azul y perla sobre un disco dorado martillado.', 'Mostacilla Miyuki, base dorada', 12000, 1, 0, 'publicado', NOW() - INTERVAL 8 HOUR, NOW(), 2, 1),
   (9, 'MA-ARO-0009', 'Aros flor lila', 'Flores de cinco pétalos tejidas en mostacilla lila con centro dorado.', 'Mostacilla Miyuki, base dorada', 11000, 1, 0, 'publicado', NOW() - INTERVAL 9 HOUR, NOW(), 2, 1),
   (10, 'MA-ARO-0010', 'Aros mandala durazno', 'Mandala circular en tonos durazno y rosa, liviano para uso diario.', 'Mostacilla Miyuki', 12000, 1, 0, 'publicado', NOW() - INTERVAL 10 HOUR, NOW(), 2, 1),
@@ -42,14 +42,14 @@ INSERT INTO producto (id_producto, codigo, nombre, descripcion, materiales, prec
   (13, 'MA-ARO-0013', 'Aros mandala negro y dorado', 'Contraste clásico de negro y dorado en dos círculos superpuestos.', 'Mostacilla Miyuki', 12000, 1, 0, 'publicado', NOW() - INTERVAL 13 HOUR, NOW(), 2, 1),
   (14, 'MA-ARO-0014', 'Aros mandala turquesa', 'Círculos turquesa con centro rojo y negro, inspirados en tejidos andinos.', 'Mostacilla Miyuki, base dorada', 12000, 1, 0, 'publicado', NOW() - INTERVAL 14 HOUR, NOW(), 2, 1),
   (15, 'MA-ARO-0015', 'Aros girasol', 'Girasoles amarillos tejidos punto a punto, alegres y livianos.', 'Mostacilla Miyuki', 10000, 1, 0, 'publicado', NOW() - INTERVAL 15 HOUR, NOW(), 2, 1),
-  (16, 'MA-ARO-0016', 'Aros rosas con cristales', 'Rosas de alambre que sostienen un racimo de cristales en tonos violeta.', 'Alambre plateado, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 16 HOUR, NOW(), 2, 1),
-  (17, 'MA-ARO-0017', 'Aros corazón violeta', 'Corazones de alambre rellenos con cristales violeta y azul.', 'Alambre dorado, cristales', 8000, 1, 1, 'publicado', NOW() - INTERVAL 17 HOUR, NOW(), 2, 1),
-  (18, 'MA-ARO-0018', 'Aros tejidos rojo coral', 'Círculos de alambre tejido con cristales rojos y una rosa dorada.', 'Alambre dorado, cristales', 8000, 1, 1, 'publicado', NOW() - INTERVAL 18 HOUR, NOW(), 2, 1),
-  (19, 'MA-ARO-0019', 'Aros corazón de alambre dorado', 'Corazones tejidos en espirales de alambre dorado.', 'Alambre dorado', 7000, 1, 0, 'publicado', NOW() - INTERVAL 19 HOUR, NOW(), 2, 1),
+  (16, 'MA-ARO-0016', 'Aros rosas con cristales', 'Rosas de alambre que sostienen un racimo de cristales en tonos violeta.', 'Alambre plateado, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 16 HOUR, NOW(), 3, 1),
+  (17, 'MA-ARO-0017', 'Aros corazón violeta', 'Corazones de alambre rellenos con cristales violeta y azul.', 'Alambre dorado, cristales', 8000, 1, 1, 'publicado', NOW() - INTERVAL 17 HOUR, NOW(), 3, 1),
+  (18, 'MA-ARO-0018', 'Aros tejidos rojo coral', 'Círculos de alambre tejido con cristales rojos y una rosa dorada.', 'Alambre dorado, cristales', 8000, 1, 1, 'publicado', NOW() - INTERVAL 18 HOUR, NOW(), 3, 1),
+  (19, 'MA-ARO-0019', 'Aros corazón de alambre dorado', 'Corazones tejidos en espirales de alambre dorado.', 'Alambre dorado', 7000, 1, 0, 'publicado', NOW() - INTERVAL 19 HOUR, NOW(), 3, 1),
   (20, 'MA-PUL-0020', 'Pulsera tejida en telar', 'Pulseras tejidas en telar con ojos de protección, mandalas y flores. Varios diseños.', 'Mostacilla Miyuki, cordón regulable', 5000, 1, 0, 'publicado', NOW() - INTERVAL 20 HOUR, NOW(), 2, 3),
   (21, 'MA-ARO-0021', 'Argollas de cristales verde tornasol', 'Argollas doradas envueltas a mano con cristales facetados en verdes tornasolados.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 21 HOUR, NOW(), 2, 1),
   (22, 'MA-ARO-0022', 'Argollas de cristales gris noche', 'Racimo de cristales grises, azul noche y transparentes sobre argolla plateada.', 'Argolla plateada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 22 HOUR, NOW(), 2, 1),
-  (23, 'MA-ARO-0023', 'Argollas de cristales azul rey', 'Cristales azul rey y celeste tejidos con alambre sobre una argolla dorada.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 23 HOUR, NOW(), 2, 1),
+  (23, 'MA-ARO-0023', 'Argollas de cristales azul rey', 'Cristales azul rey y celeste tejidos con alambre sobre una argolla dorada.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 23 HOUR, NOW(), 3, 1),
   (24, 'MA-ARO-0024', 'Argollas de cristales gris perla', 'Tonos gris perla y humo en un racimo de cristales sobre argolla plateada.', 'Argolla plateada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 24 HOUR, NOW(), 2, 1),
   (25, 'MA-ARO-0025', 'Argollas de cristales verde menta', 'Cristales verde menta, blancos y transparentes, frescos para el día.', 'Argolla plateada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 25 HOUR, NOW(), 2, 1),
   (26, 'MA-ARO-0026', 'Argollas de cristales lila y bronce', 'Mezcla de cristales lila, rosados y bronce tornasol sobre argolla dorada.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 26 HOUR, NOW(), 2, 1),
@@ -57,8 +57,8 @@ INSERT INTO producto (id_producto, codigo, nombre, descripcion, materiales, prec
   (28, 'MA-ARO-0028', 'Argollas de cristales rosa', 'Cristales rosa y fucsia con reflejos tornasol, delicados y femeninos.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 28 HOUR, NOW(), 2, 1),
   (29, 'MA-ARO-0029', 'Argollas de cristales turquesa y verde', 'Turquesa, verde y azul petróleo en un racimo de cristales sobre argolla dorada.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 29 HOUR, NOW(), 2, 1),
   (30, 'MA-ARO-0030', 'Argollas de cristales ámbar', 'Cristales color miel, café y champaña sobre una argolla dorada.', 'Argolla dorada, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 30 HOUR, NOW(), 2, 1),
-  (31, 'MA-ARO-0031', 'Aros rosa de alambre con cristales morados', 'Una rosa de alambre plateado sostiene una media luna de cristales morados y lila.', 'Alambre plateado, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 31 HOUR, NOW(), 2, 1),
-  (32, 'MA-ARO-0032', 'Aros rosa de alambre con cristales rosados', 'Rosa de alambre cobrizo con un abanico de cristales rosados tornasol.', 'Alambre cobrizo, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 32 HOUR, NOW(), 2, 1),
+  (31, 'MA-ARO-0031', 'Aros rosa de alambre con cristales morados', 'Una rosa de alambre plateado sostiene una media luna de cristales morados y lila.', 'Alambre plateado, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 31 HOUR, NOW(), 3, 1),
+  (32, 'MA-ARO-0032', 'Aros rosa de alambre con cristales rosados', 'Rosa de alambre cobrizo con un abanico de cristales rosados tornasol.', 'Alambre cobrizo, cristales', 9000, 1, 1, 'publicado', NOW() - INTERVAL 32 HOUR, NOW(), 3, 1),
   (33, 'MA-COL-0033', 'Collar de estrellas de nácar', 'Cadena dorada fina con pequeñas estrellas de nácar blanco.', 'Cadena dorada, nácar', 15000, 1, 1, 'publicado', NOW() - INTERVAL 33 HOUR, NOW(), 2, 2),
   (34, 'MA-COL-0034', 'Collar de cuentas rojas', 'Cadena dorada con cuentas rojas intercaladas, larga y liviana.', 'Cadena dorada, cuentas', 15000, 1, 1, 'publicado', NOW() - INTERVAL 34 HOUR, NOW(), 2, 2),
   (35, 'MA-COL-0035', 'Collar de cuentas negras', 'Cadena dorada con cuentas negras facetadas, sobria para todos los días.', 'Cadena dorada, cuentas', 15000, 1, 1, 'publicado', NOW() - INTERVAL 35 HOUR, NOW(), 2, 2),
@@ -164,3 +164,8 @@ INSERT INTO testimonio (nombre_mostrado, tipo_identificacion, texto, video, visi
   ('Clienta de Mavs Jewelry', 'anonimo', 'Excelente atención y productos de gran calidad.', 'Testimonio1.mp4', 1),
   ('Clienta de Mavs Jewelry', 'anonimo', 'Estoy feliz con mis aritos.', 'Testimonio2.mp4', 1),
   ('Clienta de Mavs Jewelry', 'anonimo', '¡Me encanta!', 'Testimonio3.mp4', 1);
+
+-- Ejemplo de encargo de muestra (historia de ejemplo, no real). La propietaria puede editarlo o eliminarlo
+-- desde el panel, en Contenidos > Ejemplos de encargos, cuando tenga casos reales.
+INSERT INTO caso_encargo (titulo, para, texto, detalles, foto, visible, creado_en) VALUES
+  ('Pulsera de amatista', 'Para recuperar la calma', 'Una clienta buscaba algo que la acompañara en una etapa de mucho estrés. Elegimos amatista facetada y la combinamos con pequeñas piedras rojizas para darle fuerza.', 'Plata 950, 7 piedras, 2 a 3 días', 'img/pulsera-amatista-640.webp', 1, NOW());

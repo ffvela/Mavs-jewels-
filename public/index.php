@@ -34,6 +34,11 @@ $rutas = [
     'admin/contenidos/testimonio'        => [AdminContenidoController::class, 'editarTestimonio'],
     'admin/contenidos/testimonio/guardar' => [AdminContenidoController::class, 'guardarTestimonio'],
     'admin/contenidos/testimonio/borrar' => [AdminContenidoController::class, 'borrarTestimonio'],
+    'admin/contenidos/encargo'           => [AdminContenidoController::class, 'editarCaso'],
+    'admin/contenidos/encargo/guardar'   => [AdminContenidoController::class, 'guardarCaso'],
+    'admin/contenidos/encargo/borrar'    => [AdminContenidoController::class, 'borrarCaso'],
+    'admin/contenidos/piedra'            => [AdminContenidoController::class, 'editarPiedra'],
+    'admin/contenidos/piedra/guardar'    => [AdminContenidoController::class, 'guardarPiedra'],
 ];
 
 if (!isset($rutas[$ruta])) {

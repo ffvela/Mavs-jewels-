@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Panel: contenidos editables del sitio, puntos de venta y testimonios (RF-19). */
+/** Panel: contenidos editables del sitio, puntos de venta, testimonios, ejemplos de encargos y piedras (RF-19). */
 final class AdminContenidoController
 {
     private const TIPOS_IDENTIFICACION = ['anonimo' => 'Anónima', 'iniciales' => 'Con iniciales', 'nombre' => 'Con su nombre'];
@@ -10,6 +10,7 @@ final class AdminContenidoController
         vista('admin/contenidos', [
             'titulo' => 'Contenidos · Panel', 'seccion' => 'contenidos',
             'puntos' => Contenido::listarPuntos(), 'testimonios' => Contenido::listarTestimonios(),
+            'casos' => Contenido::listarCasos(), 'piedras' => Contenido::listarPiedrasPanel(),
             'tipos' => self::TIPOS_IDENTIFICACION,
         ], 'panel');
     }
@@ -111,6 +112,113 @@ final class AdminContenidoController
         Contenido::borrarTestimonio((int)($_POST['id'] ?? 0));
         aviso('Testimonio eliminado.');
         redirigir('admin/contenidos');
+    }
+
+    /* ---------- Ejemplos de encargos (página Personalizadas) ---------- */
+
+    public function editarCaso(array $errores = [], ?array $datos = null): void {
+        $id = (int)($_GET['id'] ?? 0);
+        $c = $datos ?? ($id ? Contenido::buscarCaso($id) : null) ?? [
+            'id_caso' => 0, 'titulo' => '', 'para' => '', 'texto' => '', 'detalles' => '', 'foto' => '', 'visible' => 1,
+        ];
+        vista('admin/caso_form', [
+            'titulo' => ($c['id_caso'] ? 'Editar' : 'Nuevo') . ' ejemplo de encargo · Panel', 'seccion' => 'contenidos',
+            'c' => $c, 'errores' => $errores,
+        ], 'panel');
+    }
+
+    public function guardarCaso(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirigir('admin/contenidos');
+        csrf_validar();
+        $d = [
+            'id_caso'  => (int)($_POST['id_caso'] ?? 0),
+            'titulo'   => trim(strip_tags((string)($_POST['titulo'] ?? ''))),
+            'para'     => trim(strip_tags((string)($_POST['para'] ?? ''))),
+            'texto'    => trim(strip_tags((string)($_POST['texto'] ?? ''))),
+            'detalles' => trim(strip_tags((string)($_POST['detalles'] ?? ''))),
+            'visible'  => empty($_POST['visible']) ? 0 : 1,
+        ];
+        $actual = $d['id_caso'] ? Contenido::buscarCaso($d['id_caso']) : null;
+        if ($d['id_caso'] && !$actual) redirigir('admin/contenidos');
+        $d['foto'] = $actual['foto'] ?? '';
+        $e = [];
+        if (mb_strlen($d['titulo']) < 3 || mb_strlen($d['titulo']) > 80) $e['titulo'] = 'Entre 3 y 80 caracteres.';
+        if (mb_strlen($d['para']) > 60) $e['para'] = 'Máximo 60 caracteres.';
+        if (mb_strlen($d['texto']) < 10 || mb_strlen($d['texto']) > 400) $e['texto'] = 'Entre 10 y 400 caracteres.';
+        if (mb_strlen($d['detalles']) > 120) $e['detalles'] = 'Máximo 120 caracteres.';
+        $foto = $_FILES['foto'] ?? null;
+        $hayFoto = $foto && $foto['error'] !== UPLOAD_ERR_NO_FILE;
+        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = 'La foto debe ser JPG, PNG o WebP de hasta 8 MB.';
+        if (!$hayFoto && $d['foto'] === '') $e['foto'] = 'Sube una foto de la pieza.';
+        if ($e) {
+            $this->editarCaso($e, $d);
+            return;
+        }
+        $id = Contenido::guardarCaso($d);
+        if ($hayFoto) {
+            Contenido::cambiarFotoCaso($id, ImagenService::guardar($foto['tmp_name'], $id, 'encargos'));
+            self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+        }
+        aviso('Ejemplo de encargo guardado.');
+        redirigir('admin/contenidos');
+    }
+
+    public function borrarCaso(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirigir('admin/contenidos');
+        csrf_validar();
+        self::borrarArchivo(Contenido::borrarCaso((int)($_POST['id'] ?? 0)));
+        aviso('Ejemplo de encargo eliminado.');
+        redirigir('admin/contenidos');
+    }
+
+    /* ---------- Piedras (página Piedras y fichas de producto) ----------
+       Solo se cambia la foto y el significado. No se crean, renombran ni eliminan desde el panel, porque la guía
+       “Dime qué te está pasando” y las combinaciones (config/guia_piedras.php) buscan las piedras por su nombre. */
+
+    public function editarPiedra(array $errores = [], ?array $datos = null): void {
+        $p = $datos ?? Contenido::buscarPiedra((int)($_GET['id'] ?? 0));
+        if (!$p) redirigir('admin/contenidos');
+        vista('admin/piedra_form', [
+            'titulo' => 'Editar piedra · Panel', 'seccion' => 'contenidos', 'p' => $p, 'errores' => $errores,
+        ], 'panel');
+    }
+
+    public function guardarPiedra(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirigir('admin/contenidos');
+        csrf_validar();
+        $actual = Contenido::buscarPiedra((int)($_POST['id_piedra'] ?? 0));
+        if (!$actual) redirigir('admin/contenidos');
+        $d = $actual;   // el nombre y la foto actual vienen de la base de datos, no del formulario
+        $d['significado'] = trim(strip_tags((string)($_POST['significado'] ?? '')));
+        $quitarFoto = !empty($_POST['quitar_foto']);
+        $e = [];
+        if (mb_strlen($d['significado']) < 10 || mb_strlen($d['significado']) > 400) $e['significado'] = 'Entre 10 y 400 caracteres.';
+        $foto = $_FILES['foto'] ?? null;
+        $hayFoto = $foto && $foto['error'] !== UPLOAD_ERR_NO_FILE;
+        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = 'La foto debe ser JPG, PNG o WebP de hasta 8 MB.';
+        if ($e) {
+            $this->editarPiedra($e, $d);
+            return;
+        }
+        $id = (int)$d['id_piedra'];
+        Contenido::cambiarSignificadoPiedra($id, $d['significado']);
+        if ($hayFoto) {
+            Contenido::cambiarFotoPiedra($id, ImagenService::guardarCuadrada($foto['tmp_name'], $id, 'piedras'));
+            self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+        } elseif ($quitarFoto && $d['foto']) {
+            Contenido::cambiarFotoPiedra($id, null);
+            self::borrarArchivo($d['foto']);
+        }
+        aviso('Piedra guardada.');
+        redirigir('admin/contenidos');
+    }
+
+    /** Elimina una foto subida, solo si está dentro de public/uploads/encargos o public/uploads/piedras. */
+    private static function borrarArchivo(?string $ruta): void {
+        if (!$ruta || str_contains($ruta, '..')
+            || !(str_starts_with($ruta, 'uploads/encargos/') || str_starts_with($ruta, 'uploads/piedras/'))) return;
+        $archivo = __DIR__ . '/../../public/' . $ruta;
+        if (is_file($archivo)) unlink($archivo);
     }
 
     private static function esFecha(string $f): bool {

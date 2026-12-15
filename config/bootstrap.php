@@ -89,8 +89,25 @@ function aviso(?string $texto = null, string $tipo = 'ok'): ?array {
     return $a;
 }
 
-/** Dibuja una piedra con CSS a partir de su nombre (página Piedras y ficha de producto). */
+/** Nombre de archivo de la foto de una piedra: "Lapislázuli" → "lapislazuli", "Ojo de tigre" → "ojo-de-tigre". */
+function slug_piedra(string $nombre): string {
+    $alias = ['Aventurina' => 'Aventurina verde'];   // la guía usa los dos nombres para la misma piedra
+    $nombre = $alias[$nombre] ?? $nombre;
+    $s = strtr(mb_strtolower($nombre), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n']);
+    return trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
+}
+
+/**
+ * Muestra una piedra (página Piedras, ficha de producto y panel). En orden: la foto subida desde el panel,
+ * la foto incluida en public/img/piedras/<slug>.webp o, si no hay ninguna, un círculo con CSS en sus colores.
+ */
 function gema(string $nombre, string $clase = ''): string {
+    static $subidas = null;
+    $subidas ??= Contenido::fotosPiedras();
+    $foto = $subidas[$nombre] ?? 'img/piedras/' . slug_piedra($nombre) . '.webp';
+    if (is_file(__DIR__ . '/../public/' . $foto)) {
+        return '<img class="gema-css gema-foto ' . e($clase) . '" src="/' . $foto . '" alt="" width="160" height="160" loading="lazy">';
+    }
     static $colores = null;
     $colores ??= (require __DIR__ . '/guia_piedras.php')['colores'];
     $c = $colores[$nombre] ?? ['#eeeeee', '#999999'];
