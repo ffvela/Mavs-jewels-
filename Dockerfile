@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         mariadb-client \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install pdo_mysql gd \
-    && a2enmod rewrite \
+    && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 # La base de datos local de Docker no usa SSL; el cliente de MariaDB lo exige por defecto (solo entorno local)

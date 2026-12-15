@@ -5,6 +5,10 @@ final class Pedido
 {
     public const ESTADOS = ['pendiente', 'pagado', 'rechazado', 'expirado', 'en_preparacion', 'enviado', 'reembolsado'];
     public const MINUTOS_RESERVA = 15;
+    // Límites para que nadie pueda dejar el catálogo reservado sin pagar
+    public const MAX_PIEZAS_POR_PEDIDO = 20;    // compras más grandes se coordinan por WhatsApp
+    public const MAX_PENDIENTES_POR_IP = 2;     // pedidos esperando pago al mismo tiempo desde una misma IP
+    public const MAX_PEDIDOS_POR_HORA_IP = 6;   // intentos de compra por hora desde una misma IP
 
     /**
      * Registra el pedido como "pendiente de pago" y reserva sus piezas en una sola transacción.
@@ -18,10 +22,10 @@ final class Pedido
         try {
             $total = array_sum(array_map(fn($i) => (int)$i['precio'], $items));
             $db->prepare("INSERT INTO pedido (codigo, fecha_creacion, nombre_cliente, rut, correo, telefono, direccion,
-                                              comuna, region, total, estado, acepta_politicas, acepta_privacidad, conoce_ferias)
-                          VALUES (NULL, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', 1, 1, ?)")
+                                              comuna, region, total, estado, acepta_politicas, acepta_privacidad, conoce_ferias, ip_hash)
+                          VALUES (NULL, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', 1, 1, ?, ?)")
                ->execute([$d['nombre'], $d['rut'], $d['correo'], $d['telefono'], $d['direccion'],
-                          $d['comuna'], $d['region'], $total, $d['ferias'] === 'Sí' ? 1 : 0]);
+                          $d['comuna'], $d['region'], $total, $d['ferias'] === 'Sí' ? 1 : 0, $d['ip_hash'] ?? null]);
             $id = (int)$db->lastInsertId();
             $codigo = sprintf('MJ-%s-%06d', date('Y'), $id);           // sección 4.2.7
             $db->prepare("UPDATE pedido SET codigo = ? WHERE id_pedido = ?")->execute([$codigo, $id]);
@@ -70,6 +74,21 @@ final class Pedido
               WHERE d.id_pedido = ?");
         $st->execute([$idPedido]);
         return $st->fetchAll();
+    }
+
+    /** Pedidos de una IP que siguen esperando pago. */
+    public static function pendientesPorIp(string $ipHash): int {
+        $st = Database::conexion()->prepare("SELECT COUNT(*) FROM pedido WHERE ip_hash = ? AND estado = 'pendiente'");
+        $st->execute([$ipHash]);
+        return (int)$st->fetchColumn();
+    }
+
+    /** Pedidos creados desde una IP en la última hora, en cualquier estado. */
+    public static function recientesPorIp(string $ipHash): int {
+        $st = Database::conexion()->prepare(
+            "SELECT COUNT(*) FROM pedido WHERE ip_hash = ? AND fecha_creacion > NOW() - INTERVAL 1 HOUR");
+        $st->execute([$ipHash]);
+        return (int)$st->fetchColumn();
     }
 
     public static function contarPiezas(int $idPedido): int {

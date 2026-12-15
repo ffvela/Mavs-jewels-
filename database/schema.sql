@@ -77,7 +77,9 @@ CREATE TABLE pedido (
   acepta_privacidad  TINYINT(1) NOT NULL,
   conoce_ferias      TINYINT(1) NULL,
   fecha_pago         DATETIME NULL,
-  INDEX idx_pedido_panel (estado, fecha_creacion)
+  ip_hash            CHAR(64) NULL,                  -- huella SHA-256 de la IP: limita pedidos por persona sin guardar la IP
+  INDEX idx_pedido_panel (estado, fecha_creacion),
+  INDEX idx_pedido_ip (ip_hash, fecha_creacion)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE detalle_pedido (
@@ -105,9 +107,17 @@ CREATE TABLE administradora (
   usuario            VARCHAR(40) NOT NULL UNIQUE,
   correo             VARCHAR(150) NOT NULL,
   hash_contrasena    VARCHAR(255) NOT NULL,
-  intentos_fallidos  TINYINT NOT NULL DEFAULT 0,
-  bloqueado_hasta    DATETIME NULL,
+  intentos_fallidos  TINYINT NOT NULL DEFAULT 0,      -- solo informativo: el bloqueo es por IP (tabla intento_acceso)
+  bloqueado_hasta    DATETIME NULL,                  -- sin uso desde el bloqueo por IP
   ultimo_acceso      DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Intentos fallidos de ingreso al panel por IP: bloquea a quien prueba contraseñas sin bloquear a la administradora
+CREATE TABLE intento_acceso (
+  id_intento  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip_hash     CHAR(64) NOT NULL,                     -- huella SHA-256 de la IP, no la IP
+  fecha       DATETIME NOT NULL,
+  INDEX idx_intento_ip (ip_hash, fecha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE historial_estado (
