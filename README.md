@@ -32,8 +32,9 @@ Mercado Pago no puede enviar notificaciones (webhook) a `localhost`: el pago com
 ## Publicación en el hosting (cPanel)
 
 1. Subir el proyecto fuera de `public_html` y apuntar el dominio a la carpeta `public/`.
+   - **Si el hosting no deja cambiar la carpeta del dominio (dominio principal, sin SSH):** subir todo el proyecto, menos `public/`, a `/home/USUARIO/mavs/`, y copiar el **contenido** de `public/` (incluido `.htaccess`) dentro de `public_html/`. `index.php` encuentra solo la carpeta `mavs/`, y en el `.env` se pone `PUBLIC_DIR=/home/USUARIO/public_html` para los cron.
 2. Crear la base de datos y cargar `database/schema.sql` y `database/seed.sql` desde phpMyAdmin.
-3. Crear el `.env` con las credenciales reales, ejecutar `composer install --no-dev` y crear la cuenta con `database/crear_admin.php`.
+3. Crear el `.env` con las credenciales reales (`APP_ENV=production`), ejecutar `composer install --no-dev` (sin SSH: subir la carpeta `vendor/` ya instalada) y crear la cuenta con `database/crear_admin.php`.
 4. Programar dos tareas en Cron Jobs: `php /home/USUARIO/mavs/cron/liberar_reservas.php` cada 5 minutos y `php /home/USUARIO/mavs/cron/respaldo_bd.php` una vez al día.
 5. En Mercado Pago: configurar el webhook en `https://DOMINIO/pago/webhook` y copiar la clave secreta en `MP_WEBHOOK_SECRET`.
 
@@ -46,7 +47,8 @@ Mercado Pago no puede enviar notificaciones (webhook) a `localhost`: el pago com
 | Pago con Mercado Pago (preferencia, webhook con firma, pago tardío y reembolso) | Hecho; falta probarlo con credenciales de prueba |
 | Liberación de reservas y respaldo diario (cron) | Hecho |
 | Panel: ingreso, productos (con fotos) y pedidos | Hecho |
-| Panel: edición de contenidos (punto de venta, textos, testimonios) | Pendiente; hoy se editan en la base de datos |
+| Panel: edición de puntos de venta y testimonios | Hecho |
+| Panel: edición de textos generales (portada, Nosotros) | Pendiente; hoy están escritos en las vistas |
 | Pruebas con base de datos y pago real | Pendiente (semana 4) |
 
 ## Flujo de trabajo

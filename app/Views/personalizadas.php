@@ -8,43 +8,30 @@
       </div>
     </section>
 
+    <?php /* Ejemplos de encargos: los publica la propietaria desde el panel (Contenidos). Si no hay, la sección no aparece. */ ?>
+    <?php if ($casos): ?>
     <section class="banda banda-clara">
       <div class="contenedor">
         <div class="encabezado-seccion">
-                    <h2 class="titulo-grilla" style="margin:0">Ejemplos de encargos</h2>
-          <p>Textos de ejemplo: aquí irán dos o tres casos reales que la clienta cargará desde su panel.</p>
+          <h2 class="titulo-grilla" style="margin:0">Ejemplos de encargos</h2>
         </div>
         <div class="casos">
+          <?php foreach ($casos as $c): ?>
           <article class="caso">
-            <div class="foto"><img src="/img/pulsera-amatista-640.webp" alt="Pulsera de amatista" loading="lazy" width="640" height="640"></div>
+            <div class="foto"><img src="/<?= e($c['foto']) ?>" alt="<?= e($c['titulo']) ?>" loading="lazy" width="640" height="800"></div>
             <div class="cuerpo">
-              <span class="para">Para recuperar la calma</span>
-              <h3>Pulsera de amatista</h3>
-              <p>Una clienta buscaba algo que la acompañara en una etapa de mucho estrés. Elegimos amatista facetada y la combinamos con pequeñas piedras rojizas para darle fuerza.</p>
-              <div class="datos"><span>Plata 950</span><span>7 piedras</span><span>2 a 3 días</span></div>
+              <?php if ($c['para']): ?><span class="para"><?= e($c['para']) ?></span><?php endif; ?>
+              <h3><?= e($c['titulo']) ?></h3>
+              <p><?= e($c['texto']) ?></p>
+              <?php $detalles = array_filter(array_map('trim', explode(',', (string)$c['detalles']))); ?>
+              <?php if ($detalles): ?><div class="datos"><?php foreach ($detalles as $dt): ?><span><?= e($dt) ?></span><?php endforeach; ?></div><?php endif; ?>
             </div>
           </article>
-          <article class="caso">
-            <div class="foto"><img src="/img/collar-ojo-tigre-640.webp" alt="Collar de ojo de tigre" loading="lazy" width="640" height="640"></div>
-            <div class="cuerpo">
-              <span class="para">Para protección</span>
-              <h3>Collar ojo de tigre</h3>
-              <p>Un regalo para un hijo que empezaba a trabajar lejos de casa. El ojo de tigre se usa tradicionalmente como amuleto de protección y confianza.</p>
-              <div class="datos"><span>Plata 950</span><span>Cuentas rectangulares</span><span>4 días</span></div>
-            </div>
-          </article>
-          <article class="caso">
-            <div class="foto"><img src="/img/miyuki-morados-640.webp" alt="Aros de mostacilla violeta" loading="lazy" width="640" height="480"></div>
-            <div class="cuerpo">
-              <span class="para">En sus colores</span>
-              <h3>Mandala violeta</h3>
-              <p>Aros tejidos en mostacilla con los colores que la clienta trajo en una foto de su vestido. Una pieza para un matrimonio.</p>
-              <div class="datos"><span>Mostacilla Miyuki</span><span>4 a 5 horas</span></div>
-            </div>
-          </article>
+          <?php endforeach; ?>
         </div>
       </div>
     </section>
+    <?php endif; ?>
 
     <section class="banda banda-ciruela">
       <div class="contenedor">

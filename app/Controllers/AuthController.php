@@ -7,11 +7,13 @@ final class AuthController
         $error = null;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_validar();
+            $ip = ip_cliente();
             $admin = Administradora::buscarPorUsuario(trim($_POST['usuario'] ?? ''));
 
-            if ($admin && $admin['bloqueado_hasta'] && strtotime($admin['bloqueado_hasta']) > time()) {
-                $error = 'Cuenta bloqueada temporalmente. Intenta en unos minutos.';
+            if (Administradora::ipBloqueada($ip)) {
+                $error = 'Demasiados intentos desde esta conexión. Espera 15 minutos e inténtalo de nuevo.';
             } elseif ($admin && password_verify($_POST['contrasena'] ?? '', $admin['hash_contrasena'])) {
+                Administradora::limpiarIntentos($ip);
                 session_regenerate_id(true);
                 $_SESSION['admin_id'] = (int)$admin['id_admin'];
                 $_SESSION['ultima_actividad'] = time();
@@ -19,7 +21,7 @@ final class AuthController
                 header('Location: /admin/productos');
                 exit;
             } else {
-                if ($admin) Administradora::registrarIntentoFallido((int)$admin['id_admin']); // bloquea al 5.º intento
+                Administradora::registrarIntentoFallido($ip, $admin ? (int)$admin['id_admin'] : null); // al 5.º, esta IP espera 15 min
                 $error = 'Usuario o contraseña incorrectos.';
             }
         }

@@ -10,7 +10,8 @@ final class CatalogoController
         $tecnicas = Producto::tecnicas();
         $slugs = array_column($tecnicas, 'slug');
         $filtros = [
-            'tecnica'    => in_array($_GET['tecnica'] ?? '', $slugs, true) ? $_GET['tecnica'] : $slugs[0],
+            // Sin técnica elegida se muestra el catálogo completo
+            'tecnica'    => in_array($_GET['tecnica'] ?? '', $slugs, true) ? $_GET['tecnica'] : '',
             'tipo'       => (int)($_GET['tipo'] ?? 0),
             'precio_max' => array_key_exists($_GET['precio_max'] ?? '', self::RANGOS) ? ($_GET['precio_max'] ?? '') : '',
         ];

@@ -5,7 +5,7 @@ declare(strict_types=1);
 final class PaginaController
 {
     public function personalizadas(): void {
-        vista('personalizadas', ['titulo' => 'Personalizadas · Mavs Jewelry', 'pagina' => 'personalizadas']);
+        vista('personalizadas', ['titulo' => 'Personalizadas · Mavs Jewelry', 'pagina' => 'personalizadas', 'casos' => Contenido::casosEncargo()]);
     }
 
     public function piedras(): void {
@@ -14,6 +14,8 @@ final class PaginaController
             'pagina'  => 'piedras',
             'piedras' => Contenido::piedras(),
             'guia'    => require __DIR__ . '/../../config/guia_piedras.php',
+            // sin crédito las piedras que ya tienen foto propia subida desde el panel
+            'creditos' => array_diff_key(require __DIR__ . '/../../config/creditos_piedras.php', Contenido::fotosPiedras()),
         ]);
     }
 

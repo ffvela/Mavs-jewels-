@@ -14,6 +14,11 @@ final class CarritoController
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirigir('carrito');
         csrf_validar();
         $id = (int)($_POST['id'] ?? 0);
+        $carrito = $_SESSION['carrito'] ?? [];
+        if (!in_array($id, $carrito, true) && count($carrito) >= Pedido::MAX_PIEZAS_POR_PEDIDO) {
+            aviso('Puedes llevar hasta ' . Pedido::MAX_PIEZAS_POR_PEDIDO . ' piezas por compra. Para más, escríbenos por WhatsApp.', 'error');
+            redirigir('carrito');
+        }
         if (Producto::paraCarrito([$id])) {
             $_SESSION['carrito'] = array_values(array_unique(array_merge($_SESSION['carrito'] ?? [], [$id])));
             aviso('Agregaste la pieza a tu carrito.');

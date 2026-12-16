@@ -9,7 +9,7 @@
 
     <section class="banda banda-clara">
       <div class="contenedor dos-col">
-        <div class="arco"><img src="/img/miyuki-blanco-1200.webp" alt="Aros mandala de mostacilla blanca y dorada sobre cuarzo" loading="lazy" width="900" height="1200"></div>
+        <div class="arco"><img src="/img/maria-angelica-feria.webp" alt="María Angélica Venegas en su puesto de feria, rodeada de sus joyas" loading="lazy" width="858" height="865"></div>
         <div>
           <span class="rotulo">De pasatiempo a oficio</span>
           <h2>Un taller que <em>nació en casa</em></h2>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titulo ?? 'Panel · Mavs Jewelry') ?></title>
   <meta name="robots" content="noindex">
-  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= url('css/mavs.css') ?>">
   <link rel="stylesheet" href="<?= url('css/panel.css') ?>">
 </head>
@@ -15,6 +15,7 @@
     <nav class="panel-nav" aria-label="Secciones del panel">
       <a href="<?= url('admin/productos') ?>"<?= $seccion === 'productos' ? ' aria-current="page"' : '' ?>>Productos</a>
       <a href="<?= url('admin/pedidos') ?>"<?= $seccion === 'pedidos' ? ' aria-current="page"' : '' ?>>Pedidos</a>
+      <a href="<?= url('admin/contenidos') ?>"<?= $seccion === 'contenidos' ? ' aria-current="page"' : '' ?>>Contenidos</a>
     </nav>
     <div class="panel-sesion">
       <a href="<?= url() ?>" target="_blank">Ver sitio</a>

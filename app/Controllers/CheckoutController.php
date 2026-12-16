@@ -26,13 +26,30 @@ final class CheckoutController
             $this->formulario($errores, $d);       // conserva lo ingresado
             return;
         }
+        // Un nuevo intento de pago reemplaza al anterior de la misma persona: libera sus piezas
+        // antes de revisar la disponibilidad, porque esas piezas están reservadas a su nombre
+        if (!empty($_SESSION['ultimo_pedido'])) {
+            $anterior = Pedido::buscarPorCodigo((string)$_SESSION['ultimo_pedido']);
+            if ($anterior && $anterior['estado'] === 'pendiente') Pedido::expirar((int)$anterior['id_pedido']);
+        }
         $items = Producto::paraCarrito($_SESSION['carrito'] ?? []);
         if (!$items || count($items) !== count($_SESSION['carrito'] ?? [])) {
             aviso('Alguna pieza de tu carrito ya no está disponible. Revisa tu carrito.', 'error');
             redirigir('carrito');
         }
+        if (count($items) > Pedido::MAX_PIEZAS_POR_PEDIDO) {
+            aviso('Puedes comprar hasta ' . Pedido::MAX_PIEZAS_POR_PEDIDO . ' piezas por pedido. Para más, escríbenos por WhatsApp.', 'error');
+            redirigir('carrito');
+        }
+        $d['ip_hash'] = ip_cliente();
+        if (Pedido::pendientesPorIp($d['ip_hash']) >= Pedido::MAX_PENDIENTES_POR_IP
+            || Pedido::recientesPorIp($d['ip_hash']) >= Pedido::MAX_PEDIDOS_POR_HORA_IP) {
+            aviso('Hay varios pagos en curso desde tu conexión. Espera unos minutos o escríbenos por WhatsApp.', 'error');
+            redirigir('carrito');
+        }
         $d['rut'] = self::normalizarRut($d['rut']);
         $pedido = Pedido::crear($d, $items);
+        if ($pedido !== null) $_SESSION['ultimo_pedido'] = $pedido['codigo'];   // aunque falle Mercado Pago, para poder liberarlo
         if ($pedido === null) {
             aviso('Esta pieza se está vendiendo en este momento. Si no se completa el pago, volverá al catálogo en unos minutos.', 'error');
             redirigir('carrito');
@@ -45,7 +62,6 @@ final class CheckoutController
             aviso('No pudimos conectar con Mercado Pago. Intenta de nuevo en unos minutos.', 'error');
             redirigir('carrito');
         }
-        $_SESSION['ultimo_pedido'] = $pedido['codigo'];
         $_SESSION['carrito'] = [];
         header('Location: ' . $url);
         exit;

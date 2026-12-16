@@ -116,3 +116,23 @@
 details.form-reembolso summary { font-family: var(--display); text-transform: uppercase; cursor: pointer; }
 details.form-reembolso form { display: grid; gap: 8px; margin-top: 10px; }
 .panel-main .aviso { margin: 0 0 16px; }
+
+/* Contenidos: puntos de venta, testimonios y ejemplos de encargos */
+.bloque-contenidos { margin-bottom: 40px; }
+.bloque-contenidos .vista-cab { margin-bottom: 4px; }
+.ayuda-panel { font-size: .82rem; color: var(--gris); margin: 0 0 12px; max-width: none; }
+.fila-contenido { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; background: #fff; padding: 12px 14px; }
+.fila-contenido h3 { font-size: 1.3rem; margin: 2px 0; }
+.fila-contenido.con-foto { grid-template-columns: auto 1fr auto auto; }   /* ejemplos de encargos, con miniatura */
+.mini-foto { width: 56px; height: 70px; object-fit: cover; }
+@media (max-width: 820px) {
+  .fila-contenido { grid-template-columns: 1fr auto; }
+  .fila-contenido .acc { grid-column: 1 / -1; justify-content: flex-start; }
+  .fila-contenido.con-foto { grid-template-columns: auto 1fr auto; }
+}
+
+/* Uso en celular: área de toque de 44 px en "Ver sitio" y "Cerrar sesión", y el detalle del pedido no queda bajo la barra fija */
+.panel-sesion { align-items: center; }
+.panel-sesion a, .panel-sesion .enlace-boton { display: inline-flex; align-items: center; min-height: 44px; }
+.detalle-pedido { scroll-margin-top: 100vh; }                                   /* en computador el detalle ya está a la vista: no mover la página */
+@media (max-width: 900px) { .detalle-pedido { scroll-margin-top: 150px; } }       /* en celular salta al detalle, bajo la barra fija */

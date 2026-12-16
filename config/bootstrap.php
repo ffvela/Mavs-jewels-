@@ -2,6 +2,22 @@
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
+// Carpeta pública (fotos, uploads, videos). index.php la define; si no, PUBLIC_DIR del .env o public/ del proyecto.
+defined('PUBLIC_DIR') || define('PUBLIC_DIR', ($_ENV['PUBLIC_DIR'] ?? '') ?: dirname(__DIR__) . '/public');
+
+// Fuera del entorno local los errores se guardan en el log y nunca se muestran: revelarían rutas y consultas SQL
+$enLocal = ($_ENV['APP_ENV'] ?? 'production') === 'local';
+error_reporting(E_ALL);
+ini_set('display_errors', $enLocal ? '1' : '0');
+ini_set('log_errors', '1');
+if (!$enLocal) {
+    set_exception_handler(function (Throwable $e): void {
+        error_log((string)$e);
+        if (!headers_sent()) http_response_code(500);
+        echo 'Ocurrió un error. Intenta de nuevo en unos minutos.';
+    });
+}
+header_remove('X-Powered-By');   // no anunciar la versión de PHP
 
 date_default_timezone_set('America/Santiago');
 
@@ -75,8 +91,25 @@ function aviso(?string $texto = null, string $tipo = 'ok'): ?array {
     return $a;
 }
 
-/** Dibuja una piedra con CSS a partir de su nombre (página Piedras y ficha de producto). */
+/** Nombre de archivo de la foto de una piedra: "Lapislázuli" → "lapislazuli", "Ojo de tigre" → "ojo-de-tigre". */
+function slug_piedra(string $nombre): string {
+    $alias = ['Aventurina' => 'Aventurina verde'];   // la guía usa los dos nombres para la misma piedra
+    $nombre = $alias[$nombre] ?? $nombre;
+    $s = strtr(mb_strtolower($nombre), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n']);
+    return trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
+}
+
+/**
+ * Muestra una piedra (página Piedras, ficha de producto y panel). En orden: la foto subida desde el panel,
+ * la foto incluida en public/img/piedras/<slug>.webp o, si no hay ninguna, un círculo con CSS en sus colores.
+ */
 function gema(string $nombre, string $clase = ''): string {
+    static $subidas = null;
+    $subidas ??= Contenido::fotosPiedras();
+    $foto = $subidas[$nombre] ?? 'img/piedras/' . slug_piedra($nombre) . '.webp';
+    if (is_file(PUBLIC_DIR . '/' . $foto)) {
+        return '<img class="gema-css gema-foto ' . e($clase) . '" src="/' . $foto . '" alt="" width="160" height="160" loading="lazy">';
+    }
     static $colores = null;
     $colores ??= (require __DIR__ . '/guia_piedras.php')['colores'];
     $c = $colores[$nombre] ?? ['#eeeeee', '#999999'];
@@ -84,6 +117,11 @@ function gema(string $nombre, string $clase = ''): string {
         ? "linear-gradient(115deg,{$c[1]} 0%,{$c[0]} 28%,{$c[1]} 46%,{$c[0]} 62%,{$c[1]} 88%)"
         : "radial-gradient(circle at 32% 28%,#fff 0%,{$c[0]} 22%,{$c[1]} 100%)";
     return '<span class="gema-css ' . e($clase) . '" style="background:' . $fondo . '" aria-hidden="true"></span>';
+}
+
+/** Huella SHA-256 de la IP de quien visita: sirve para poner límites sin guardar la IP misma. */
+function ip_cliente(): string {
+    return hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''));
 }
 
 /** Enlace a WhatsApp que pasa por /whatsapp para contar el clic (RF-25). */

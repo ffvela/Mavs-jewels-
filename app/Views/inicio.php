@@ -87,11 +87,11 @@
           <p>Las piedras con que más trabajo y lo que aportan a tu vida.</p>
         </div>
         <div class="piedras-lista">
-          <div class="piedra"><span class="gema amatista"></span><h3>Amatista</h3><span class="intencion">Calma</span><p>Entrega paz y calma, y aleja el estrés. Favorece el equilibrio.</p></div>
-          <div class="piedra"><span class="gema lapis"></span><h3>Lapislázuli</h3><span class="intencion">Sabiduría</span><p>Estimula la sabiduría, la comunicación y la conexión espiritual.</p></div>
-          <div class="piedra"><span class="gema ojo-tigre"></span><h3>Ojo de tigre</h3><span class="intencion">Protección</span><p>Brinda protección, fortalece la voluntad y atrae estabilidad.</p></div>
-          <div class="piedra"><span class="gema cuarzo"></span><h3>Cuarzo rosa</h3><span class="intencion">Amor propio</span><p>Aporta amor propio, ternura y armonía. Mejora las relaciones.</p></div>
-          <div class="piedra"><span class="gema obsidiana"></span><h3>Obsidiana</h3><span class="intencion">Limpieza</span><p>Limpia energías, te protege y ayuda a soltar lo negativo.</p></div>
+          <div class="piedra"><?= gema('Amatista', 'cuadro') ?><h3>Amatista</h3><span class="intencion">Calma</span><p>Entrega paz y calma, y aleja el estrés. Favorece el equilibrio.</p></div>
+          <div class="piedra"><?= gema('Lapislázuli', 'cuadro') ?><h3>Lapislázuli</h3><span class="intencion">Sabiduría</span><p>Estimula la sabiduría, la comunicación y la conexión espiritual.</p></div>
+          <div class="piedra"><?= gema('Ojo de tigre', 'cuadro') ?><h3>Ojo de tigre</h3><span class="intencion">Protección</span><p>Brinda protección, fortalece la voluntad y atrae estabilidad.</p></div>
+          <div class="piedra"><?= gema('Cuarzo rosa', 'cuadro') ?><h3>Cuarzo rosa</h3><span class="intencion">Amor propio</span><p>Aporta amor propio, ternura y armonía. Mejora las relaciones.</p></div>
+          <div class="piedra"><?= gema('Obsidiana', 'cuadro') ?><h3>Obsidiana</h3><span class="intencion">Limpieza</span><p>Limpia energías, te protege y ayuda a soltar lo negativo.</p></div>
         </div>
         <div class="acciones" style="margin-top:40px"><a class="btn btn-noche" href="/piedras">Ver todas las piedras</a></div>
       </div>
@@ -127,28 +127,26 @@
     </section>
 
     <!-- Testimonios -->
+    <?php if ($testimonios): ?>
     <section class="banda banda-noche" id="testimonios">
       <div class="contenedor">
         <h2 class="titulo-grilla">Historias de <em>clientas</em></h2>
         <div class="testimonios">
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio1-poster.webp"><source src="/video/Testimonio1.mp4" type="/video/mp4"></video>
-            <blockquote>“Excelente atención y productos de gran calidad.”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio2-poster.webp"><source src="/video/Testimonio2.mp4" type="/video/mp4"></video>
-            <blockquote>“Estoy feliz con mis aritos.”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
-          <figure class="testimonio" style="margin:0">
-            <video controls preload="none" poster="/img/Testimonio3-poster.webp"><source src="/video/Testimonio3.mp4" type="/video/mp4"></video>
-            <blockquote>“¡Me encanta!”</blockquote>
-            <figcaption class="quien">Clienta de Mavs Jewelry</figcaption>
-          </figure>
+          <?php foreach ($testimonios as $t): ?>
+            <figure class="testimonio" style="margin:0">
+              <?php /* Se muestra la foto del video (Testimonio1-poster.webp) en lugar del video */
+                $foto = $t['video'] ? 'img/' . pathinfo($t['video'], PATHINFO_FILENAME) . '-poster.webp' : null;
+                if ($foto && is_file(PUBLIC_DIR . '/' . $foto)): ?>
+                <img class="foto-testimonio" src="/<?= e($foto) ?>" alt="" loading="lazy" width="360" height="640">
+              <?php endif; ?>
+              <blockquote>“<?= e($t['texto']) ?>”</blockquote>
+              <figcaption class="quien"><?= e(Contenido::firmaTestimonio($t)) ?></figcaption>
+            </figure>
+          <?php endforeach; ?>
         </div>
       </div>
     </section>
+    <?php endif; ?>
 
     <!-- Llamado final -->
     <section class="banda banda-rosa">

@@ -27,12 +27,14 @@ final class PagoController
                 && (int)$pago->transaction_amount === (int)$pedido['total']) {
                 if (Pedido::confirmarPago((int)$pedido['id_pedido'], (string)$pago->id)) {
                     (new MailService())->avisarVenta($pedido);        // CU-12
-                } elseif ($pedido['estado'] === 'expirado') {       // pago tardío (CU-05, flujo 5c)
-                    if (Pedido::confirmarPago((int)$pedido['id_pedido'], (string)$pago->id, 'expirado')) {
+                } elseif (in_array($pedido['estado'], ['expirado', 'rechazado'], true)) {
+                    // Pago tardío (CU-05, flujo 5c): la reserva venció, o un intento anterior fue rechazado
+                    // y la compradora pagó después con otra tarjeta en la misma página de Mercado Pago
+                    if (Pedido::confirmarPago((int)$pedido['id_pedido'], (string)$pago->id, $pedido['estado'])) {
                         (new MailService())->avisarVenta($pedido);    // la pieza seguía disponible
                     } else {                                          // la pieza ya se vendió
                         (new PaymentRefundClient())->refund((int)$pago->id, (float)$pago->transaction_amount);
-                        Pedido::marcarReembolsado((int)$pedido['id_pedido'], (string)$pago->id);
+                        Pedido::marcarReembolsado((int)$pedido['id_pedido'], (string)$pago->id, $pedido['estado']);
                         (new MailService())->avisarReembolso($pedido); // a la compradora y la propietaria
                     }
                 }
