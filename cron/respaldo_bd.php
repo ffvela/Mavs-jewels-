@@ -15,7 +15,7 @@ const CONSERVAR = 7;
 $carpeta = ($_ENV['RESPALDO_DIR'] ?? '') ?: dirname(__DIR__) . '/respaldos';   // vacío en el .env = carpeta por defecto
 umask(0077);   // carpeta y archivos de respaldo solo legibles por el dueño (tienen RUT y direcciones)
 // Los respaldos nunca se guardan dentro de public/, donde se podrían descargar desde internet
-$publica = realpath(dirname(__DIR__) . '/public');
+$publica = realpath(($_ENV['PUBLIC_DIR'] ?? '') ?: dirname(__DIR__) . '/public');
 $destino = realpath($carpeta) ?: (realpath(dirname($carpeta)) . '/' . basename($carpeta));
 if ($publica !== false && str_starts_with($destino . '/', $publica . '/')) {
     exit("RESPALDO_DIR apunta dentro de public/. Elige una carpeta privada.\n");

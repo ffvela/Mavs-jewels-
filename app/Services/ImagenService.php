@@ -23,7 +23,7 @@ final class ImagenService
         if ($img === false) throw new RuntimeException('Imagen no válida');
         if (imagesx($img) > self::ANCHO) $img = imagescale($img, self::ANCHO);
         $ruta = 'uploads/' . $carpeta . '/' . $id . '-' . bin2hex(random_bytes(4)) . '.webp';
-        imagewebp($img, __DIR__ . '/../../public/' . $ruta, 82);
+        imagewebp($img, PUBLIC_DIR . '/' . $ruta, 82);
         imagedestroy($img);
         return $ruta;
     }
@@ -37,7 +37,7 @@ final class ImagenService
         $cuadro = imagecreatetruecolor($lado, $lado);
         imagecopyresampled($cuadro, $img, 0, 0, intdiv(imagesx($img) - $s, 2), intdiv(imagesy($img) - $s, 2), $lado, $lado, $s, $s);
         $ruta = 'uploads/' . $carpeta . '/' . $id . '-' . bin2hex(random_bytes(4)) . '.webp';
-        imagewebp($cuadro, __DIR__ . '/../../public/' . $ruta, 82);
+        imagewebp($cuadro, PUBLIC_DIR . '/' . $ruta, 82);
         imagedestroy($img);
         imagedestroy($cuadro);
         return $ruta;

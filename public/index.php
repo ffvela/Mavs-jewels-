@@ -1,5 +1,9 @@
 <?php
-require __DIR__ . '/../config/bootstrap.php';
+// Carpeta pública: la de este archivo (public/ en Docker; public_html en el hosting)
+define('PUBLIC_DIR', __DIR__);
+// Resto del proyecto: al lado de public/ (Docker) o en la carpeta mavs/, junto a public_html (cPanel sin SSH, ver README)
+define('RAIZ', is_file(__DIR__ . '/../config/bootstrap.php') ? dirname(__DIR__) : dirname(__DIR__) . '/mavs');
+require RAIZ . '/config/bootstrap.php';
 
 $ruta = trim($_GET['r'] ?? 'inicio', '/') ?: 'inicio';
 $rutas = [
@@ -43,7 +47,7 @@ $rutas = [
 
 if (!isset($rutas[$ruta])) {
     http_response_code(404);
-    require __DIR__ . '/../app/Views/errores/404.php';
+    require RAIZ . '/app/Views/errores/404.php';
     exit;
 }
 
