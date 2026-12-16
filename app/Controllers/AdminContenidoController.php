@@ -217,7 +217,7 @@ final class AdminContenidoController
     private static function borrarArchivo(?string $ruta): void {
         if (!$ruta || str_contains($ruta, '..')
             || !(str_starts_with($ruta, 'uploads/encargos/') || str_starts_with($ruta, 'uploads/piedras/'))) return;
-        $archivo = __DIR__ . '/../../public/' . $ruta;
+        $archivo = PUBLIC_DIR . '/' . $ruta;
         if (is_file($archivo)) unlink($archivo);
     }
 

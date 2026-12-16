@@ -168,7 +168,7 @@ final class Contenido
 
     /** Videos disponibles en public/video. Se suben por FTP o cPanel, porque pesan demasiado para el formulario. */
     public static function videosDisponibles(): array {
-        $archivos = glob(dirname(__DIR__, 2) . '/public/video/*.mp4') ?: [];
+        $archivos = glob(PUBLIC_DIR . '/video/*.mp4') ?: [];
         return array_map('basename', $archivos);
     }
 

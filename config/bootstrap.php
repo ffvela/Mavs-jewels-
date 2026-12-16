@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
+// Carpeta pública (fotos, uploads, videos). index.php la define; si no, PUBLIC_DIR del .env o public/ del proyecto.
+defined('PUBLIC_DIR') || define('PUBLIC_DIR', ($_ENV['PUBLIC_DIR'] ?? '') ?: dirname(__DIR__) . '/public');
 
 // Fuera del entorno local los errores se guardan en el log y nunca se muestran: revelarían rutas y consultas SQL
 $enLocal = ($_ENV['APP_ENV'] ?? 'production') === 'local';
@@ -105,7 +107,7 @@ function gema(string $nombre, string $clase = ''): string {
     static $subidas = null;
     $subidas ??= Contenido::fotosPiedras();
     $foto = $subidas[$nombre] ?? 'img/piedras/' . slug_piedra($nombre) . '.webp';
-    if (is_file(__DIR__ . '/../public/' . $foto)) {
+    if (is_file(PUBLIC_DIR . '/' . $foto)) {
         return '<img class="gema-css gema-foto ' . e($clase) . '" src="/' . $foto . '" alt="" width="160" height="160" loading="lazy">';
     }
     static $colores = null;

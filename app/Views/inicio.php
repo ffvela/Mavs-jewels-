@@ -136,7 +136,7 @@
             <figure class="testimonio" style="margin:0">
               <?php /* Se muestra la foto del video (Testimonio1-poster.webp) en lugar del video */
                 $foto = $t['video'] ? 'img/' . pathinfo($t['video'], PATHINFO_FILENAME) . '-poster.webp' : null;
-                if ($foto && is_file(__DIR__ . '/../../public/' . $foto)): ?>
+                if ($foto && is_file(PUBLIC_DIR . '/' . $foto)): ?>
                 <img class="foto-testimonio" src="/<?= e($foto) ?>" alt="" loading="lazy" width="360" height="640">
               <?php endif; ?>
               <blockquote>“<?= e($t['texto']) ?>”</blockquote>
