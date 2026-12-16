@@ -99,7 +99,10 @@ final class Producto
                  WHERE 1 = 1";
         $params = [];
         if (in_array($estado, self::ESTADOS, true)) { $sql .= " AND p.estado = :estado"; $params[':estado'] = $estado; }
-        if ($buscar !== '') { $sql .= " AND (p.nombre LIKE :b OR p.codigo LIKE :b)"; $params[':b'] = '%' . $buscar . '%'; }
+        if ($buscar !== '') {   // con prepares nativos (sin emulación) cada marcador se usa una sola vez
+            $sql .= " AND (p.nombre LIKE :b_nombre OR p.codigo LIKE :b_codigo)";
+            $params[':b_nombre'] = $params[':b_codigo'] = '%' . $buscar . '%';
+        }
         $sql .= " ORDER BY p.creado_en DESC";
         $st = Database::conexion()->prepare($sql);
         $st->execute($params);
