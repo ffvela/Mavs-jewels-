@@ -8,6 +8,7 @@
         <div class="acciones">
           <a class="btn btn-rosa" href="/catalogo">Ver catálogo</a>
           <a class="btn btn-linea" href="/personalizadas">Pieza personalizada</a>
+          <a class="btn btn-linea" href="#donde">Dónde encontrarnos</a>
         </div>
       </div>
     </section>

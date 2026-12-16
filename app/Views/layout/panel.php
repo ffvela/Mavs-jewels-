@@ -34,5 +34,6 @@
     <?php if ($avisoActual): ?><p class="aviso <?= e($avisoActual['tipo']) ?>" role="status"><?= e($avisoActual['texto']) ?></p><?php endif; ?>
     <?php require $vista; ?>
   </main>
+  <script src="<?= url('js/panel.js') ?>"></script>
 </body>
 </html>

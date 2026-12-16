@@ -40,6 +40,14 @@ function csrf_campo(): string {
 }
 
 function csrf_validar(): void {
+    if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        // El envío superó post_max_size (casi siempre, una foto muy pesada): PHP descartó todo el formulario
+        aviso('La foto pesa demasiado (máximo 12 MB) y no se guardó nada. Elige una más liviana e inténtalo de nuevo.', 'error');
+        $volver = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH) ?: '/admin/productos';
+        $consulta = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_QUERY);
+        header('Location: ' . (str_starts_with($volver, '/admin/') ? $volver . ($consulta ? '?' . $consulta : '') : '/admin/productos'));
+        exit;
+    }
     if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
         http_response_code(419);
         exit('La solicitud no es válida. Recarga la página e inténtalo de nuevo.');

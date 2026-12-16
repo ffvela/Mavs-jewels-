@@ -78,6 +78,7 @@ CREATE TABLE pedido (
   acepta_privacidad  TINYINT(1) NOT NULL,
   conoce_ferias      TINYINT(1) NULL,
   fecha_pago         DATETIME NULL,
+  orden_flete        VARCHAR(20) NULL,               -- N° de orden de flete de Starken, lo ingresa la administradora al marcar Enviado
   ip_hash            CHAR(64) NULL,                  -- huella SHA-256 de la IP: limita pedidos por persona sin guardar la IP
   INDEX idx_pedido_panel (estado, fecha_creacion),
   INDEX idx_pedido_ip (ip_hash, fecha_creacion)

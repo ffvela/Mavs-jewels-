@@ -148,7 +148,7 @@ final class AdminContenidoController
         if (mb_strlen($d['detalles']) > 120) $e['detalles'] = 'Máximo 120 caracteres.';
         $foto = $_FILES['foto'] ?? null;
         $hayFoto = $foto && $foto['error'] !== UPLOAD_ERR_NO_FILE;
-        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = 'La foto debe ser JPG, PNG o WebP de hasta 8 MB.';
+        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = ImagenService::mensajeError($foto);
         if (!$hayFoto && $d['foto'] === '') $e['foto'] = 'Sube una foto de la pieza.';
         if ($e) {
             $this->editarCaso($e, $d);
@@ -156,8 +156,16 @@ final class AdminContenidoController
         }
         $id = Contenido::guardarCaso($d);
         if ($hayFoto) {
-            Contenido::cambiarFotoCaso($id, ImagenService::guardar($foto['tmp_name'], $id, 'encargos'));
-            self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+            try {
+                Contenido::cambiarFotoCaso($id, ImagenService::guardar($foto['tmp_name'], $id, 'encargos'));
+                self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+            } catch (Throwable $ex) {
+                error_log('No se pudo procesar la foto del encargo ' . $id . ': ' . $ex->getMessage());
+                if ($d['foto'] === '') Contenido::ocultarCaso($id);   // nuevo y sin foto: no mostrarlo roto
+                aviso('El texto se guardó, pero la foto no se pudo procesar' . ($d['foto'] === '' ? ' y el ejemplo quedó oculto' : '') .
+                      '. Intenta con otra foto.', 'error');
+                redirigir('admin/contenidos/encargo?id=' . $id);
+            }
         }
         aviso('Ejemplo de encargo guardado.');
         redirigir('admin/contenidos');
@@ -195,7 +203,7 @@ final class AdminContenidoController
         if (mb_strlen($d['significado']) < 10 || mb_strlen($d['significado']) > 400) $e['significado'] = 'Entre 10 y 400 caracteres.';
         $foto = $_FILES['foto'] ?? null;
         $hayFoto = $foto && $foto['error'] !== UPLOAD_ERR_NO_FILE;
-        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = 'La foto debe ser JPG, PNG o WebP de hasta 8 MB.';
+        if ($hayFoto && !ImagenService::esValida($foto)) $e['foto'] = ImagenService::mensajeError($foto);
         if ($e) {
             $this->editarPiedra($e, $d);
             return;
@@ -203,8 +211,14 @@ final class AdminContenidoController
         $id = (int)$d['id_piedra'];
         Contenido::cambiarSignificadoPiedra($id, $d['significado']);
         if ($hayFoto) {
-            Contenido::cambiarFotoPiedra($id, ImagenService::guardarCuadrada($foto['tmp_name'], $id, 'piedras'));
-            self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+            try {
+                Contenido::cambiarFotoPiedra($id, ImagenService::guardarCuadrada($foto['tmp_name'], $id, 'piedras'));
+                self::borrarArchivo($d['foto']);   // la foto anterior, si la reemplazó
+            } catch (Throwable $ex) {
+                error_log('No se pudo procesar la foto de la piedra ' . $id . ': ' . $ex->getMessage());
+                aviso('El significado se guardó, pero la foto no se pudo procesar. Intenta con otra foto.', 'error');
+                redirigir('admin/contenidos/piedra?id=' . $id);
+            }
         } elseif ($quitarFoto && $d['foto']) {
             Contenido::cambiarFotoPiedra($id, null);
             self::borrarArchivo($d['foto']);

@@ -22,11 +22,13 @@ $fondos = ['#dfdbe9', '#e7d4ec', '#f8dce9', '#efc8dc', '#f1e3c8'];
       <div class="acc">
         <a class="accion" href="<?= url('admin/productos/editar') ?>?id=<?= (int)$p['id_producto'] ?>">Editar</a>
         <?php if ($p['estado'] !== 'vendido'): ?>
+          <?php $publicar = in_array($p['estado'], ['oculto', 'borrador'], true); ?>
           <form method="post" action="<?= url('admin/productos/estado') ?>"><?= csrf_campo() ?><input type="hidden" name="id" value="<?= (int)$p['id_producto'] ?>">
-            <input type="hidden" name="estado" value="<?= $p['estado'] === 'oculto' ? 'publicado' : 'oculto' ?>">
-            <button type="submit"<?= $p['estado'] === 'reservado' ? ' disabled' : '' ?>><?= $p['estado'] === 'oculto' ? 'Publicar' : 'Ocultar' ?></button></form>
-          <form method="post" action="<?= url('admin/productos/estado') ?>"><?= csrf_campo() ?><input type="hidden" name="id" value="<?= (int)$p['id_producto'] ?>">
-            <input type="hidden" name="estado" value="vendido"><button type="submit" class="fuerte">Marcar vendida</button></form>
+            <input type="hidden" name="estado" value="<?= $publicar ? 'publicado' : 'oculto' ?>">
+            <button type="submit"<?= $p['estado'] === 'reservado' ? ' disabled' : '' ?>><?= $publicar ? 'Publicar' : 'Ocultar' ?></button></form>
+          <?php $varias = (int)$p['stock'] > 1; ?>
+          <form method="post" action="<?= url('admin/productos/estado') ?>" onsubmit="return confirm('<?= $varias ? '¿Restar 1 del stock? Quedarán ' . ((int)$p['stock'] - 1) . '.' : '¿Marcar esta pieza como vendida? Dejará de mostrarse en el catálogo.' ?>')"><?= csrf_campo() ?><input type="hidden" name="id" value="<?= (int)$p['id_producto'] ?>">
+            <input type="hidden" name="estado" value="vendido"><button type="submit" class="fuerte"<?= $p['estado'] === 'reservado' ? ' disabled' : '' ?>><?= $varias ? 'Vendí una' : 'Marcar vendida' ?></button></form>
         <?php endif; ?>
       </div>
     </li>

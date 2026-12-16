@@ -202,13 +202,36 @@ final class Pedido
 
     /* ---------- Panel ---------- */
 
-    public static function listarPanel(string $estado = ''): array {
-        $sql = "SELECT id_pedido, codigo, fecha_creacion, nombre_cliente, comuna, region, total, estado FROM pedido";
-        $params = [];
-        if (in_array($estado, self::ESTADOS, true)) { $sql .= " WHERE estado = ?"; $params[] = $estado; }
-        $st = Database::conexion()->prepare($sql . " ORDER BY fecha_creacion DESC LIMIT 200");
+    public const POR_PAGINA = 50;
+
+    /** Filtros del panel. "Todos" son las ventas; los intentos sin pago van aparte y los pendientes (pocos minutos) no se listan. */
+    public const FILTROS_PANEL = [
+        ''              => ['pagado', 'en_preparacion', 'enviado', 'reembolsado'],
+        'no_concretado' => ['rechazado', 'expirado'],
+    ];
+
+    /** Estados que muestra un filtro del panel: uno solo, o un grupo de FILTROS_PANEL. */
+    private static function estadosFiltro(string $filtro): array {
+        return self::FILTROS_PANEL[$filtro] ?? (in_array($filtro, self::ESTADOS, true) ? [$filtro] : self::FILTROS_PANEL['']);
+    }
+
+    public static function listarPanel(string $estado = '', int $pagina = 1): array {
+        $estados = self::estadosFiltro($estado);
+        $sql = "SELECT id_pedido, codigo, fecha_creacion, nombre_cliente, comuna, region, total, estado FROM pedido
+                 WHERE estado IN (" . implode(',', array_fill(0, count($estados), '?')) . ")";
+        $params = $estados;
+        $desde = (max(1, $pagina) - 1) * self::POR_PAGINA;
+        $st = Database::conexion()->prepare($sql . " ORDER BY fecha_creacion DESC, id_pedido DESC LIMIT " . self::POR_PAGINA . " OFFSET " . $desde);
         $st->execute($params);
         return $st->fetchAll();
+    }
+
+    public static function contarPanel(string $estado = ''): int {
+        $estados = self::estadosFiltro($estado);
+        $st = Database::conexion()->prepare(
+            "SELECT COUNT(*) FROM pedido WHERE estado IN (" . implode(',', array_fill(0, count($estados), '?')) . ")");
+        $st->execute($estados);
+        return (int)$st->fetchColumn();
     }
 
     public static function contarPorPreparar(): int {
@@ -216,14 +239,24 @@ final class Pedido
             ->query("SELECT COUNT(*) FROM pedido WHERE estado IN ('pagado', 'en_preparacion')")->fetchColumn();
     }
 
+    /** Agrega o corrige la orden de flete de un pedido que ya está enviado. */
+    public static function guardarOrdenFlete(int $idPedido, string $ordenFlete): bool {
+        $st = Database::conexion()->prepare("UPDATE pedido SET orden_flete = ? WHERE id_pedido = ? AND estado = 'enviado'");
+        $st->execute([$ordenFlete, $idPedido]);
+        return $st->rowCount() > 0 || (self::buscar($idPedido)['orden_flete'] ?? null) === $ordenFlete;
+    }
+
     /** Cambio de estado manual desde el panel: pagado → en preparación → enviado (RF-20). */
-    public static function cambiarEstado(int $idPedido, string $nuevo, int $idAdmin): bool {
-        $permitidos = ['pagado' => ['en_preparacion', 'enviado'], 'en_preparacion' => ['enviado']];
+    public static function cambiarEstado(int $idPedido, string $nuevo, int $idAdmin, ?string $ordenFlete = null): bool {
+        $permitidos = ['pagado' => ['en_preparacion'], 'en_preparacion' => ['enviado']];   // siempre en orden: confirma que empezó el trabajo
         $db = Database::conexion();
         $actual = self::buscar($idPedido)['estado'] ?? '';
         if (!in_array($nuevo, $permitidos[$actual] ?? [], true)) return false;
         $db->beginTransaction();
         $db->prepare("UPDATE pedido SET estado = ? WHERE id_pedido = ?")->execute([$nuevo, $idPedido]);
+        if ($nuevo === 'enviado' && $ordenFlete !== null && $ordenFlete !== '') {
+            $db->prepare("UPDATE pedido SET orden_flete = ? WHERE id_pedido = ?")->execute([$ordenFlete, $idPedido]);
+        }
         $db->prepare("INSERT INTO historial_estado (id_pedido, estado_anterior, estado_nuevo, fecha, id_admin)
                       VALUES (?, ?, ?, NOW(), ?)")->execute([$idPedido, $actual, $nuevo, $idAdmin]);
         $db->commit();
