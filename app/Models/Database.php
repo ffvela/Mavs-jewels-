@@ -18,7 +18,9 @@ final class Database
                 // rowCount() = filas encontradas, no solo cambiadas: reservar una pieza no única no cambia la fila
                 PDO::MYSQL_ATTR_FOUND_ROWS   => true,
             ]);
-            self::$pdo->exec("SET time_zone = '-03:00'");
+            // Hora de Chile continental: -03:00 en verano y -04:00 en invierno (la misma que usa PHP)
+            $offset = (new DateTime('now', new DateTimeZone('America/Santiago')))->format('P');
+            self::$pdo->exec("SET time_zone = '$offset'");
         }
         return self::$pdo;
     }

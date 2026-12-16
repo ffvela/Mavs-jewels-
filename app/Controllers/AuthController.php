@@ -28,6 +28,11 @@ final class AuthController
         require __DIR__ . '/../Views/admin/login.php';
     }
 
+    /** Lo llama panel.js mientras la administradora escribe: la sesión ya se renovó al pasar por Auth. */
+    public function mantener(): void {
+        http_response_code(204);
+    }
+
     public function logout(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             csrf_validar();

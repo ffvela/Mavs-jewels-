@@ -9,8 +9,8 @@ $cls = fn(string $k) => isset($errores[$k]) ? ' con-error' : '';
   <?php if ($c['foto']): ?><div class="fotos-actuales"><img src="/<?= e($c['foto']) ?>" alt="" width="80" height="100"></div><?php endif; ?>
   <div class="campo fotos-campo<?= $cls('foto') ?>">
     <label for="foto"><?= $c['foto'] ? 'Cambiar la foto' : 'Foto de la pieza' ?></label>
-    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-    <small>Desde la cámara o la galería. JPG, PNG o WebP de hasta 8 MB.</small><?= $err('foto') ?>
+    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp">
+    <small>Desde la cámara o la galería. JPG, PNG o WebP de hasta 12 MB.</small><?= $err('foto') ?>
   </div>
   <div class="campos-2">
     <div class="campo<?= $cls('titulo') ?>"><label for="titulo">Nombre de la pieza</label><input id="titulo" name="titulo" maxlength="80" required value="<?= e($c['titulo']) ?>" placeholder="Pulsera de amatista"><?= $err('titulo') ?></div>

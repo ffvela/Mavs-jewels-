@@ -9,8 +9,8 @@ $cls = fn(string $k) => isset($errores[$k]) ? ' con-error' : '';
   <div class="fotos-actuales"><?= gema($p['nombre'], 'grande') ?></div>
   <div class="campo fotos-campo<?= $cls('foto') ?>">
     <label for="foto"><?= $p['foto'] ? 'Cambiar la foto' : 'Foto de la piedra (opcional)' ?></label>
-    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-    <small>Se recorta al centro en un cuadrado y se muestra en un círculo, así que conviene una foto de cerca de la piedra. JPG, PNG o WebP de hasta 8 MB.</small><?= $err('foto') ?>
+    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp">
+    <small>Se recorta al centro en un cuadrado y se muestra en un círculo, así que conviene una foto de cerca de la piedra. JPG, PNG o WebP de hasta 12 MB.</small><?= $err('foto') ?>
   </div>
   <?php if ($p['foto']): ?><label class="casilla-linea"><input type="checkbox" name="quitar_foto" value="1"> Quitar la foto propia y volver a la del sitio</label><?php endif; ?>
   <div class="campo"><label for="nombre">Nombre</label><input id="nombre" value="<?= e($p['nombre']) ?>" disabled>

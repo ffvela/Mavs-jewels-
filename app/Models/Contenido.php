@@ -124,6 +124,10 @@ final class Contenido
         return (int)Database::conexion()->lastInsertId();
     }
 
+    public static function ocultarCaso(int $id): void {
+        Database::conexion()->prepare("UPDATE caso_encargo SET visible = 0 WHERE id_caso = ?")->execute([$id]);
+    }
+
     public static function cambiarFotoCaso(int $id, string $ruta): void {
         Database::conexion()->prepare("UPDATE caso_encargo SET foto = ? WHERE id_caso = ?")->execute([$ruta, $id]);
     }

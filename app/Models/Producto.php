@@ -61,7 +61,7 @@ final class Producto
 
     public static function fotos(int $id): array {
         $st = Database::conexion()->prepare(
-            "SELECT ruta, texto_alt FROM imagen_producto WHERE id_producto = ? ORDER BY orden");
+            "SELECT id_imagen, ruta, texto_alt FROM imagen_producto WHERE id_producto = ? ORDER BY orden, id_imagen");
         $st->execute([$id]);
         return $st->fetchAll();
     }
@@ -132,11 +132,14 @@ final class Producto
         try {
             if (!empty($d['id_producto'])) {
                 $id = (int)$d['id_producto'];
-                $db->prepare("UPDATE producto SET nombre = ?, descripcion = ?, materiales = ?, precio = ?, stock = ?,
-                                     es_unica = ?, estado = ?, id_tecnica = ?, id_tipo = ?, actualizado_en = NOW()
+                // Si la pieza quedó reservada por un pago mientras se editaba, se respetan su stock y su estado
+                $db->prepare("UPDATE producto SET nombre = ?, descripcion = ?, materiales = ?, precio = ?,
+                                     stock  = CASE WHEN estado = 'reservado' THEN stock  ELSE ? END,
+                                     estado = CASE WHEN estado = 'reservado' THEN estado ELSE ? END,
+                                     es_unica = ?, id_tecnica = ?, id_tipo = ?, actualizado_en = NOW()
                                WHERE id_producto = ?")
                    ->execute([$d['nombre'], $d['descripcion'], $d['materiales'], $d['precio'], $d['stock'],
-                              $d['es_unica'], $d['estado'], $d['id_tecnica'], $d['id_tipo'], $id]);
+                              $d['estado'], $d['es_unica'], $d['id_tecnica'], $d['id_tipo'], $id]);
             } else {
                 $db->prepare("INSERT INTO producto (codigo, nombre, descripcion, materiales, precio, stock, es_unica,
                                                     estado, id_tecnica, id_tipo, creado_en, actualizado_en)
@@ -174,15 +177,52 @@ final class Producto
     /**
      * Cambia el estado desde el panel. Una pieza reservada por un pago en curso
      * no puede marcarse como vendida ni ocultarse hasta que la reserva termine (RF-18).
+     * "vendido" descuenta una unidad (venta en feria); con la última, la pieza queda vendida.
+     * Publicar exige stock: sin stock la pieza no aparecería en el catálogo.
      */
     public static function cambiarEstado(int $id, string $nuevo): bool {
-        $set = $nuevo === 'vendido' ? "estado = 'vendido', stock = 0" : "estado = :nuevo";
-        $st = Database::conexion()->prepare(
-            "UPDATE producto SET $set, actualizado_en = NOW()
-              WHERE id_producto = :id AND estado <> 'reservado'");
-        $params = [':id' => $id];
-        if ($nuevo !== 'vendido') $params[':nuevo'] = $nuevo;
-        $st->execute($params);
+        if ($nuevo === 'vendido') {
+            $st = Database::conexion()->prepare(
+                "UPDATE producto SET estado = CASE WHEN stock <= 1 THEN 'vendido' ELSE estado END,
+                                     stock  = CASE WHEN stock > 0 THEN stock - 1 ELSE 0 END,
+                                     actualizado_en = NOW()
+                  WHERE id_producto = ? AND estado <> 'reservado'");
+            $st->execute([$id]);
+        } else {
+            $st = Database::conexion()->prepare(
+                "UPDATE producto SET estado = ?, actualizado_en = NOW()
+                  WHERE id_producto = ? AND estado <> 'reservado'" . ($nuevo === 'publicado' ? " AND stock > 0" : ""));
+            $st->execute([$nuevo, $id]);
+        }
         return $st->rowCount() === 1;
+    }
+
+    /** Deja la pieza en borrador (por ejemplo, si su primera foto no se pudo procesar). */
+    public static function dejarEnBorrador(int $id): void {
+        Database::conexion()->prepare("UPDATE producto SET estado = 'borrador' WHERE id_producto = ? AND estado <> 'reservado'")
+            ->execute([$id]);
+    }
+
+    /** Quita una foto de la pieza y devuelve su ruta para borrar el archivo. No deja una pieza sin fotos. */
+    public static function borrarFoto(int $idProducto, int $idImagen): ?string {
+        $fotos = self::fotos($idProducto);
+        if (count($fotos) < 2) return null;
+        foreach ($fotos as $f) {
+            if ((int)$f['id_imagen'] === $idImagen) {
+                Database::conexion()->prepare("DELETE FROM imagen_producto WHERE id_imagen = ? AND id_producto = ?")
+                    ->execute([$idImagen, $idProducto]);
+                return $f['ruta'];
+            }
+        }
+        return null;
+    }
+
+    /** Deja una foto como la primera (la que se ve en el catálogo) y reordena las demás. */
+    public static function fotoPrincipal(int $idProducto, int $idImagen): void {
+        $ids = array_map('intval', array_column(self::fotos($idProducto), 'id_imagen'));
+        if (!in_array($idImagen, $ids, true)) return;
+        $orden = array_merge([$idImagen], array_values(array_diff($ids, [$idImagen])));
+        $st = Database::conexion()->prepare("UPDATE imagen_producto SET orden = ? WHERE id_imagen = ? AND id_producto = ?");
+        foreach ($orden as $i => $id) $st->execute([$i + 1, $id, $idProducto]);
     }
 }
